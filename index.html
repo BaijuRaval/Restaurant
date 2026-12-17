@@ -3,35 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Red Fork – QR Table Ordering</title>
-<meta name="claude:search" content="A working demo of a QR-code restaurant ordering system. A guest scans a table QR, browses a menu with categories and search, adds dishes to a cart and places an order. A kitchen screen shows new, preparing and ready orders, and a page makes printable QR codes for each table. Dark red and black look, like a food-delivery app.">
+<title>Red Fork – QR Table Ordering (Full Demo)</title>
+<meta name="claude:search" content="A complete demo of a QR-code restaurant system: guest scans a table QR and orders, chef cooks, waiter serves, counter sends the bill, guest pays, counter confirms, guest leaves a review. Includes a live 4-screen demo view for showing to restaurant owners.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
 <style>
-:root{--bg:#0b0709;--card:#17121a;--card2:#201922;--red:#d7192d;--red2:#ff4a5c;--tx:#f6eff1;--mu:#b3a5ab;--ok:#2fbf71;--wa:#f2b134;--line:#2c2230}
+:root{--bg:#0b0709;--card:#17121a;--card2:#201922;--red:#d7192d;--red2:#ff4a5c;--tx:#f6eff1;--mu:#b3a5ab;--ok:#2fbf71;--wa:#f2b134;--bl:#4aa3ff;--line:#2c2230}
 *{box-sizing:border-box;margin:0}
 body{background:radial-gradient(1200px 600px at 50% -10%,#3a0a12 0,var(--bg) 60%);color:var(--tx);font-family:Montserrat,system-ui,sans-serif;min-height:100vh;padding-bottom:40px}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+body.embed{padding-bottom:0;background:var(--bg)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
+
 .top{display:flex;gap:6px;justify-content:center;padding:14px 10px 6px;flex-wrap:wrap}
-.top button{padding:9px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--mu)}
+.top button{padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12.5px;color:var(--mu)}
 .top button.on{background:var(--red);border-color:var(--red);color:#fff}
+.top button.rs{border-style:dashed}
 .note{text-align:center;color:var(--mu);font-size:11.5px;padding:2px 14px 10px}
-</style>
-<nav class="top" id="nav">
-  <button data-go="" id="n-c">1 · Customer</button>
-  <button data-go="kitchen" id="n-k">2 · Kitchen</button>
-  <button data-go="qr" id="n-q">3 · Table QR</button>
-</nav>
-<p class="note">Demo: orders are shared between tabs of the same browser. A real restaurant needs a small server (see notes below).</p>
+body.embed .top,body.embed .note,body.embed .how{display:none}
 
-<main id="app"></main>
-
-<style>
+/* phone */
 .phone{max-width:430px;margin:8px auto;background:#120d14;border:1px solid var(--line);border-radius:28px;overflow:hidden;min-height:640px;position:relative;box-shadow:0 20px 60px #000a}
+body.embed .phone{margin:0;border-radius:0;border:0;box-shadow:none;max-width:none;min-height:100vh}
 .hd{background:linear-gradient(180deg,var(--red),#a30f20);padding:18px 16px 12px}
 .hd .r1{display:flex;justify-content:space-between;align-items:center}
 .logo{font-weight:800;font-size:22px;letter-spacing:.5px}
@@ -52,17 +45,21 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .step button{width:30px;height:30px;font-weight:800;font-size:16px;color:#fff}
 .step span{min-width:22px;text-align:center;font-weight:800;font-size:13px}
 .row2{display:flex;justify-content:space-between;align-items:center}
-.cartbar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--red);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;font-weight:800;font-size:14px;box-shadow:0 8px 24px #d7192d55}
+.cartbar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--red);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;font-weight:800;font-size:14px;box-shadow:0 8px 24px #d7192d55;color:#fff}
 .sheet{position:absolute;inset:0;background:#120d14;padding:16px 16px 20px;overflow:auto;display:flex;flex-direction:column}
 .sheet h2{font-size:18px;margin-bottom:12px}
 .line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding:14px 0}
-.big{width:100%;background:var(--red);border-radius:14px;padding:14px;font-weight:800;font-size:15px}
+.sub{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mu);padding:6px 0 0;font-weight:600}
+.big{width:100%;background:var(--red);border-radius:14px;padding:14px;font-weight:800;font-size:15px;color:#fff}
+.big:disabled{opacity:.4;cursor:not-allowed}
+.big.ok{background:var(--ok);color:#06210f}
 .ghost{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font-weight:700;font-size:13px;color:var(--mu);margin-top:10px}
 .scan{padding:28px 20px;text-align:center}
 .scan h2{font-size:20px}.scan p{color:var(--mu);font-size:12.5px;margin:6px 0 18px}
 .qrbox{background:#fff;border-radius:18px;padding:14px;display:inline-block;border:3px solid var(--red)}
 .qrbox svg{display:block;width:190px;height:190px}
+.qrbox.sm svg{width:150px;height:150px}
 .tsel{display:flex;gap:8px;justify-content:center;align-items:center;margin:16px 0;font-size:13px;color:var(--mu)}
 .tsel select{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:700 13px Montserrat,sans-serif}
 .track{display:grid;gap:0;margin:10px 0 18px}
@@ -71,42 +68,85 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .st:not(:last-child)::after{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
 .st.done{color:var(--tx)}.st.done i{background:var(--ok);border-color:var(--ok);color:#06210f}
 .st.now i{background:var(--red);border-color:var(--red2)}
-</style>
-<style>
-.kit{max-width:1100px;margin:10px auto;padding:0 12px}
+.center{text-align:center;padding:30px 10px}
+.center .em{font-size:54px}
+.center h3{font-size:18px;margin:10px 0 6px}
+.center p{color:var(--mu);font-size:13px;line-height:1.5}
+.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.pays button{border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:800;font-size:12.5px;color:var(--mu)}
+.pays button.on{border-color:var(--red2);color:#fff;background:#d7192d33}
+.stars{display:flex;justify-content:center;gap:6px;margin:14px 0}
+.stars button{font-size:36px;color:#3b3040;line-height:1}
+.stars button.on{color:var(--wa)}
+.ta{width:100%;min-height:90px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;resize:vertical}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--red2);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* staff screens */
+.kit{max-width:1180px;margin:10px auto;padding:0 12px}
+body.embed .kit{margin:0;padding:10px}
 .kh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.kh h2{font-size:20px}
-.kh .acts{display:flex;gap:8px}
+.kh h2{font-size:19px}
+.kh small{display:block;color:var(--mu);font-size:11.5px;font-weight:600;margin-top:2px}
 .sm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.col{background:#120d14;border:1px solid var(--line);border-radius:18px;padding:12px;min-height:200px}
-.col h3{font-size:13px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.col{background:#120d14;border:1px solid var(--line);border-radius:18px;padding:12px;min-height:160px}
+.col h3{font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
 .col h3 b{background:var(--card2);border-radius:999px;padding:1px 9px}
 .oc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:12px;margin-bottom:10px}
-.oc.p{border-left-color:var(--wa)}.oc.r{border-left-color:var(--ok)}
+.oc.p{border-left-color:var(--wa)}.oc.r{border-left-color:var(--ok)}.oc.b{border-left-color:var(--bl)}
 .oc .t{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
 .oc .t small{color:var(--mu);font-weight:600;font-size:11px}
 .oc ul{list-style:none;padding:8px 0;font-size:13px;display:grid;gap:3px}
-.oc .go{width:100%;border-radius:10px;padding:9px;font-weight:800;font-size:13px;background:var(--red)}
-.oc.p .go{background:var(--wa);color:#2a1d00}.oc.r .go{background:var(--ok);color:#06210f}
-.empty{color:var(--mu);font-size:12px;text-align:center;padding:24px 0}
+.go{width:100%;border-radius:10px;padding:9px;font-weight:800;font-size:13px;background:var(--red);color:#fff}
+.oc.p .go{background:var(--wa);color:#2a1d00}.oc.r .go{background:var(--ok);color:#06210f}.oc.b .go{background:var(--bl);color:#04203d}
+.empty{color:var(--mu);font-size:12px;text-align:center;padding:22px 0}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--card2);color:var(--mu)}
+.tag.w{background:#f2b13433;color:var(--wa)}.tag.g{background:#2fbf7133;color:var(--ok)}.tag.r{background:#d7192d44;color:var(--red2)}.tag.b{background:#4aa3ff33;color:var(--bl)}
+.rv{border-top:1px solid var(--line);padding:8px 0;font-size:12.5px}
+.rv .s{color:var(--wa);letter-spacing:2px}
 .qrs{max-width:1000px;margin:10px auto;padding:0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:12px}
 .qc{background:#fff;color:#111;border-radius:16px;padding:14px;text-align:center;border-bottom:6px solid var(--red)}
 .qc svg{width:100%;height:auto;display:block}
 .qc b{display:block;font-size:15px;margin-top:6px}.qc small{font-size:10.5px;color:#555}
 .qc a{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--red);text-decoration:none}
+
+/* live demo */
+.flow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:11.5px;font-weight:700;color:var(--mu)}
+.flow span b{color:var(--red2);margin-right:4px}
+.demo{max-width:1500px;margin:0 auto;padding:0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.fr{background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.fr h4{font-size:12.5px;padding:8px 12px;background:var(--card2);letter-spacing:.4px}
+.fr iframe{border:0;width:100%;height:700px;background:var(--bg)}
 .how{max-width:760px;margin:26px auto 0;padding:0 16px;color:var(--mu);font-size:12.5px;line-height:1.6}
 .how b{color:var(--tx)}
 </style>
+</head>
+<body>
+<nav class="top" id="nav">
+  <button data-go="demo">▶ Live Demo (4 screens)</button>
+  <button data-go="">1 · Customer</button>
+  <button data-go="chef">2 · Chef</button>
+  <button data-go="waiter">3 · Waiter</button>
+  <button data-go="counter">4 · Counter</button>
+  <button data-go="qr">Table QR</button>
+  <button class="rs" id="reset">↺ Reset demo</button>
+</nav>
+<p class="note">Demo: data aa browser ma j save thay chhe. Asli system ma badhu Firebase par real-time chalse, alag alag phone/screen par.</p>
+
+<main id="app"></main>
 
 <section class="how">
-  <b>Real restaurant ma kevi rite chalse:</b> (1) darek table par alag QR → link <i>…#table-5</i>. (2) Customer scan kare, menu khule, order mokle. (3) Order server/database ma jay, kitchen screen par turant dekhay. (4) Status badlay to customer na phone par pan badlay. Aa demo ma server nathi, etle be tab same browser ma khulla rakho to sync dekhase.
+  <b>Asli restaurant ma kevi rite chalse:</b> darek table par alag QR → customer scan kare → order Firebase ma jay → chef na screen par turant dekhay → chef ready kare to waiter ne dekhay → waiter serve kare → counter bill moke → customer phone par pay kare → counter confirm kare → customer review aape. Badha screen real-time sync ma rahe.
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-const RESTAURANT="Red Fork", KEY="rf_orders_v1", TABLES=8;
+const RESTAURANT="Red Fork", KEY="rf_demo_v2", TABLES=8, GST=0.05;
+const EMBED=/[?&]embed=1/.test(location.search);
+if(EMBED)document.body.classList.add("embed");
 const CATS=["Starters","Main Course","Pizza","Drinks"];
 const MENU=[
  {id:"pt",c:"Starters",n:"Paneer Tikka",d:"Smoky tandoori cubes",p:249,e:"🍢"},
@@ -125,30 +165,59 @@ const MENU=[
 const byId=Object.fromEntries(MENU.map(m=>[m.id,m]));
 const $=s=>document.querySelector(s), app=$("#app");
 const rs=n=>"Rs "+n;
-let mem=[], orders=load(), cart={}, cat=CATS[0], q="", view="menu", lastId=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return mem}}
-function save(){mem=orders;try{localStorage.setItem(KEY,JSON.stringify(orders))}catch(e){}}
-window.addEventListener("storage",e=>{if(e.key===KEY){orders=load();refresh()}});
-function baseUrl(){return location.href.split("#")[0]}
+/* ---- storage (localStorage, with fallback shared through the top window) ---- */
+const store=(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return localStorage}catch(e){}
+  try{const T=window.top;T.__rf=T.__rf||{};return{getItem:k=>T.__rf[k]||null,setItem:(k,v)=>{T.__rf[k]=v},removeItem:k=>{delete T.__rf[k]}}}
+  catch(e){const m={};return{getItem:k=>m[k]||null,setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}}})();
+const blank=()=>({orders:[],bills:[],reviews:[],req:{},seq:100});
+let S=load(), lastRaw=store.getItem(KEY);
+function load(){try{const v=JSON.parse(store.getItem(KEY)||"null");if(v&&Array.isArray(v.orders))return Object.assign(blank(),v)}catch(e){}return blank()}
+function save(){const s=JSON.stringify(S);try{store.setItem(KEY,s)}catch(e){}lastRaw=s}
+function tx(fn){S=load();fn();save()}
+function nid(){S.seq=(S.seq||100)+1;return S.seq}
+setInterval(()=>{const raw=store.getItem(KEY);if(raw!==lastRaw){lastRaw=raw;S=load();refresh()}},1000);
+setInterval(()=>{const p=route().p;if(p==="k"||p==="w"||p==="b")render()},30000);
+
+let cart={}, cat=CATS[0], q="", view="menu", stars=0;
+
+function baseUrl(){return location.href.split("#")[0].split("?")[0]}
 function route(){const h=location.hash.slice(1);const m=/^table-(\d{1,2})$/.exec(h);
-  if(h==="kitchen")return{p:"k"};if(h==="qr")return{p:"q"};
+  const map={chef:"k",waiter:"w",counter:"b",qr:"q",demo:"d"};
+  if(map[h])return{p:map[h]};
   if(m&&+m[1]>=1&&+m[1]<=TABLES)return{p:"c",t:+m[1]};return{p:"c",t:0}}
-function qrSvg(text){const x=qrcode(0,"M");x.addData(text);x.make();return x.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function qrSvg(text){try{const x=qrcode(0,"M");x.addData(text);x.make();return x.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return`<div style="padding:60px 0;color:#555;font-size:12px">QR (internet joie)</div>`}}
+function mins(ts){return Math.max(0,Math.round((Date.now()-ts)/60000))}
+function sumItems(orders){const m={};orders.forEach(o=>o.items.forEach(i=>{m[i.name]=m[i.name]||{name:i.name,price:i.price,qty:0};m[i.name].qty+=i.qty}));return Object.values(m)}
 
 function render(){
-  app.onclick=null;const r=route();
-  $("#n-c").classList.toggle("on",r.p==="c");$("#n-k").classList.toggle("on",r.p==="k");$("#n-q").classList.toggle("on",r.p==="q");
-  if(r.p==="k")return renderKitchen();
-  if(r.p==="q")return renderQR();
-  r.t?renderCustomer(r.t):renderScan();
+  S=load();app.onclick=null;const r=route(),h=location.hash.slice(1);
+  document.querySelectorAll("#nav [data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===h||(b.dataset.go===""&&r.p==="c")));
+  ({d:renderDemo,k:renderChef,w:renderWaiter,b:renderCounter,q:renderQR})[r.p]?.();
+  if(r.p==="c")r.t?renderCustomer(r.t):renderScan();
 }
-function refresh(){const r=route();if(r.p==="k")renderKitchen();else if(r.p==="c"&&r.t&&view==="status")renderCustomer(r.t)}
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go;
-  location.hash=g;render()});
+function refresh(){const r=route();
+  if(r.p==="k"||r.p==="w"||r.p==="b")render();
+  else if(r.p==="c"&&r.t&&(view==="status"||view==="thanks"||custBill(r.t)))renderCustomer(r.t)}
+document.querySelectorAll("#nav [data-go]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;render()});
+$("#reset").onclick=()=>{store.removeItem(KEY);S=blank();lastRaw=null;cart={};view="menu";render()};
 window.addEventListener("hashchange",()=>{view="menu";render()});
 
-/* ---------- Customer ---------- */
+/* ================= LIVE DEMO (4 screens together) ================= */
+function renderDemo(){
+  app.innerHTML=`<div class="flow">
+   <span><b>1</b>Customer QR scan + order</span><span><b>2</b>Chef cook kare</span><span><b>3</b>Waiter serve kare</span>
+   <span><b>4</b>Counter bill moke</span><span><b>5</b>Customer pay kare</span><span><b>6</b>Counter confirm kare</span><span><b>7</b>Customer review aape</span></div>
+  <div class="demo">
+   <div class="fr"><h4>📱 CUSTOMER (Table 5)</h4><iframe src="?embed=1#table-5" title="Customer"></iframe></div>
+   <div class="fr"><h4>👨‍🍳 CHEF (Kitchen)</h4><iframe src="?embed=1#chef" title="Chef"></iframe></div>
+   <div class="fr"><h4>🛎️ WAITER</h4><iframe src="?embed=1#waiter" title="Waiter"></iframe></div>
+   <div class="fr"><h4>💳 COUNTER</h4><iframe src="?embed=1#counter" title="Counter"></iframe></div>
+  </div>`;
+}
+
+/* ================= CUSTOMER ================= */
 function renderScan(){
   app.innerHTML=`<div class="phone"><div class="hd"><div class="r1"><div class="logo">${RESTAURANT.toUpperCase()}</div></div></div>
   <div class="scan"><h2>Scan to order</h2><p>Table par lagelo QR scan karo. Menu seedho tamara mobile ma khulse.</p>
@@ -162,20 +231,26 @@ function renderScan(){
 function cartCount(){return Object.values(cart).reduce((a,b)=>a+b,0)}
 function cartTotal(){return Object.entries(cart).reduce((a,[k,v])=>a+byId[k].p*v,0)}
 function ctrl(id){const n=cart[id]||0;return n?`<div class="step"><button data-m="${id}" aria-label="less">−</button><span>${n}</span><button data-p="${id}" aria-label="more">+</button></div>`:`<button class="add" data-p="${id}">ADD +</button>`}
+function curOrders(t){return S.orders.filter(o=>o.table===t&&!o.billId)}
+function custBill(t){return [...S.bills].reverse().find(b=>b.table===t&&!b.reviewed)}
+
 function renderCustomer(t){
+  S=load();
+  const b=custBill(t);if(b)return renderBill(t,b);
+  if(view==="thanks")return renderThanks(t);
   if(view==="status")return renderStatus(t);
   if(view==="cart")return renderCart(t);
-  const mine=orders.filter(o=>o.table===t&&o.status!=="served").length;
+  const mine=curOrders(t).length;
   app.innerHTML=`<div class="phone"><div class="hd"><div class="r1"><div class="logo">${RESTAURANT.toUpperCase()}</div><div class="pill">Table ${String(t).padStart(2,"0")}</div></div>
-  <input class="search" id="sr" placeholder="Search dishes…" value="${q.replace(/"/g,"&quot;")}"></div>
+  <input class="search" id="sr" placeholder="Search dishes…" value="${esc(q)}"></div>
   <div class="chips" id="ch">${CATS.map(c=>`<button class="chip${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("")}${mine?`<button class="chip" data-st="1">🧾 My orders (${mine})</button>`:""}</div>
   <div class="list" id="ls"></div><div id="cb"></div></div>`;
   $("#sr").oninput=e=>{q=e.target.value;drawList()};
-  $("#ch").onclick=e=>{const b=e.target.closest("button");if(!b)return;
-    if(b.dataset.st){view="status";return renderCustomer(t)} cat=b.dataset.c;q="";$("#sr").value="";
-    document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.c===cat));drawList()};
-  $("#ls").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.p||b.dataset.m;
-    if(b.dataset.p)cart[id]=(cart[id]||0)+1;else{cart[id]--;if(cart[id]<=0)delete cart[id]}drawList()};
+  $("#ch").onclick=e=>{const x=e.target.closest("button");if(!x)return;
+    if(x.dataset.st){view="status";return renderCustomer(t)} cat=x.dataset.c;q="";$("#sr").value="";
+    document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.c===cat));drawList()};
+  $("#ls").onclick=e=>{const x=e.target.closest("button");if(!x)return;const id=x.dataset.p||x.dataset.m;
+    if(x.dataset.p)cart[id]=(cart[id]||0)+1;else{cart[id]--;if(cart[id]<=0)delete cart[id]}drawList()};
   drawList();
 }
 function drawList(){
@@ -193,59 +268,130 @@ function renderCart(t){
   <div class="tot"><span>Total</span><span>${rs(cartTotal())}</span></div>
   <button class="big" id="po"${ids.length?"":" disabled"}>Place order</button>
   <button class="ghost" id="bk">← Menu par pachha</button></div></div>`;
-  app.onclick=e=>{const b=e.target.closest(".sheet .step button");if(!b)return;const id=b.dataset.p||b.dataset.m;
-    if(b.dataset.p)cart[id]++;else{cart[id]--;if(cart[id]<=0)delete cart[id]}
+  app.onclick=e=>{const x=e.target.closest(".sheet .step button");if(!x)return;const id=x.dataset.p||x.dataset.m;
+    if(x.dataset.p)cart[id]++;else{cart[id]--;if(cart[id]<=0)delete cart[id]}
     if(!Object.keys(cart).length){view="menu";app.onclick=null}renderCustomer(t)};
   $("#bk").onclick=()=>{view="menu";app.onclick=null;renderCustomer(t)};
   $("#po").onclick=()=>{
     const items=Object.entries(cart).map(([id,qty])=>({name:byId[id].n,price:byId[id].p,qty}));
-    orders=load();const id=(orders.reduce((m,o)=>Math.max(m,o.id),100))+1;
-    orders.push({id,table:t,items,total:cartTotal(),status:"new",ts:Date.now()});save();
-    lastId=id;cart={};view="status";app.onclick=null;renderCustomer(t)};
+    tx(()=>{S.orders.push({id:nid(),table:t,items,total:cartTotal(),status:"new",ts:Date.now()})});
+    cart={};view="status";app.onclick=null;renderCustomer(t)};
 }
-const STEPS=[["new","Order received"],["preparing","Kitchen ma ban rahyu chhe"],["ready","Ready – aavi rahyu chhe"],["served","Served. Enjoy! 🍽️"]];
+const STEPS=[["new","Order mokalyo ✓"],["preparing","Chef cook kare chhe 👨‍🍳"],["ready","Ready – waiter lai aave chhe 🛎️"],["served","Served. Enjoy! 🍽️"]];
 function renderStatus(t){
-  orders=load();
-  const mine=orders.filter(o=>o.table===t).sort((a,b)=>b.ts-a.ts).slice(0,3);
+  const mine=curOrders(t).sort((a,b)=>b.ts-a.ts);
+  const allServed=mine.length&&mine.every(o=>o.status==="served");
+  const asked=S.req[t];
   app.innerHTML=`<div class="phone"><div class="sheet"><h2>Order status · Table ${t}</h2>
   ${mine.length?mine.map(o=>{const k=STEPS.findIndex(s=>s[0]===o.status);return`<div style="margin-bottom:14px"><div class="row2" style="font-weight:800;font-size:14px"><span>Order #${o.id}</span><span>${rs(o.total)}</span></div>
   <div style="color:var(--mu);font-size:12px;margin:4px 0 10px">${o.items.map(i=>i.qty+"× "+i.name).join(", ")}</div>
   <div class="track">${STEPS.map((s,i)=>`<div class="st ${i<k?"done":i===k?"now":""}"><i>${i<=k?"✓":""}</i><span>${s[1]}</span></div>`).join("")}</div></div>`}).join(""):`<div class="empty">Koi order nathi</div>`}
-  <button class="big" id="mo">+ Aur order karo</button></div></div>`;
+  <button class="ghost" id="mo" style="margin-top:0">+ Aur order karo</button>
+  ${mine.length?(asked?`<p class="note" style="margin-top:14px">✅ Bill request counter ne mokli didhi. Bill thodi var ma aavse…</p>`:`<button class="big" id="rb" style="margin-top:10px">🧾 Bill mago</button>${allServed?"":`<p class="note" style="margin-top:8px">Badhi dish serve thay pachhi counter bill mokse.</p>`}`):""}
+  </div></div>`;
   $("#mo").onclick=()=>{view="menu";renderCustomer(t)};
+  if($("#rb"))$("#rb").onclick=()=>{tx(()=>{S.req[t]=Date.now()});renderCustomer(t)};
+}
+let payMethod="UPI";
+function billHtml(b){
+  const items=sumItems(S.orders.filter(o=>o.billId===b.id));
+  return items.map(i=>`<div class="line"><span>${i.qty}× ${i.name}</span><span>${rs(i.price*i.qty)}</span></div>`).join("")+
+  `<div class="sub"><span>Subtotal</span><span>${rs(b.sub)}</span></div><div class="sub"><span>GST 5%</span><span>${rs(b.tax)}</span></div>
+   <div class="tot"><span>Total</span><span>${rs(b.total)}</span></div>`;
+}
+function renderBill(t,b){
+  if(b.status==="sent"){
+    app.innerHTML=`<div class="phone"><div class="sheet"><h2>🧾 Tamaru Bill · Table ${t}</h2>${billHtml(b)}
+    <div class="pays" id="pm">${["UPI","Card","Cash"].map(m=>`<button data-m="${m}" class="${m===payMethod?"on":""}">${m==="UPI"?"📲 UPI":m==="Card"?"💳 Card":"💵 Cash"}</button>`).join("")}</div>
+    <div id="pbox" style="text-align:center;margin-bottom:12px"></div>
+    <button class="big" id="pay">Pay ${rs(b.total)}</button></div></div>`;
+    const draw=()=>{$("#pbox").innerHTML=payMethod==="UPI"?`<div class="qrbox sm">${qrSvg("upi://pay?pa=redfork@upi&pn=Red%20Fork&am="+b.total+"&cu=INR")}</div><p class="note">Koi pan UPI app thi scan karo (demo)</p>`:payMethod==="Card"?`<p class="note">Card tap / swipe (demo)</p>`:`<p class="note">Counter par cash aapo, pachhi niche button dabavo (demo)</p>`};
+    draw();
+    $("#pm").onclick=e=>{const x=e.target.closest("button");if(!x)return;payMethod=x.dataset.m;
+      document.querySelectorAll("#pm button").forEach(y=>y.classList.toggle("on",y===x));draw()};
+    $("#pay").onclick=()=>{tx(()=>{const x=S.bills.find(z=>z.id===b.id);x.status="paid";x.method=payMethod;x.paidTs=Date.now()});renderCustomer(t)};
+  }else if(b.status==="paid"){
+    app.innerHTML=`<div class="phone"><div class="sheet"><div class="center"><div class="spin"></div><h3>Payment mokyu: ${rs(b.total)} (${b.method})</h3><p>Counter payment check kari rahyu chhe… thodi var rahi jao.</p></div></div></div>`;
+  }else{
+    stars=0;
+    app.innerHTML=`<div class="phone"><div class="sheet"><div class="center"><div class="em">✅</div><h3>Payment confirm! Thank you</h3><p>Tamaro anubhav kevo hato?</p></div>
+    <div class="stars" id="st">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} star">★</button>`).join("")}</div>
+    <textarea class="ta" id="rt" placeholder="Be shabdo lakho… (optional)"></textarea>
+    <button class="big" id="sb" style="margin-top:12px" disabled>Review moklo</button>
+    <button class="ghost" id="sk">Skip</button></div></div>`;
+    $("#st").onclick=e=>{const x=e.target.closest("button");if(!x)return;stars=+x.dataset.n;
+      document.querySelectorAll("#st button").forEach(y=>y.classList.toggle("on",+y.dataset.n<=stars));$("#sb").disabled=false};
+    const done=r=>{tx(()=>{const x=S.bills.find(z=>z.id===b.id);x.reviewed=true;if(r)S.reviews.push({id:nid(),table:t,billId:b.id,stars,text:$("#rt").value.trim(),ts:Date.now()})});view="thanks";renderCustomer(t)};
+    $("#sb").onclick=()=>done(true);$("#sk").onclick=()=>done(false);
+  }
+}
+function renderThanks(t){
+  app.innerHTML=`<div class="phone"><div class="sheet"><div class="center"><div class="em">🙏</div><h3>Thank you! Fari padharjo</h3><p>Tamaro review mali gayo.</p></div>
+  <button class="big" id="nw">Navo order karo</button></div></div>`;
+  $("#nw").onclick=()=>{view="menu";renderCustomer(t)};
 }
 
-/* ---------- Kitchen ---------- */
-const NEXT={new:["preparing","Start preparing"],preparing:["ready","Mark ready"],ready:["served","Mark served"]};
-function mins(ts){return Math.max(0,Math.round((Date.now()-ts)/60000))}
-function renderKitchen(){
-  orders=load();
-  const col=(st,title,cls)=>{const L=orders.filter(o=>o.status===st).sort((a,b)=>a.ts-b.ts);
-    return`<div class="col"><h3><span>${title}</span><b>${L.length}</b></h3>${L.map(o=>`<div class="oc ${cls}"><div class="t"><span>Table ${o.table}</span><small>#${o.id} · ${mins(o.ts)} min</small></div>
-    <ul>${o.items.map(i=>`<li><b>${i.qty}×</b> ${i.name}</li>`).join("")}</ul><button class="go" data-o="${o.id}">${NEXT[st][1]} ›</button></div>`).join("")||`<div class="empty">Kai nathi</div>`}</div>`};
-  const served=orders.filter(o=>o.status==="served");
-  app.innerHTML=`<div class="kit"><div class="kh"><h2>🍳 Kitchen · ${RESTAURANT}</h2><div class="acts">
-  <button class="sm" id="demo">+ Demo order</button><button class="sm" id="clr">Clear served (${served.length})</button></div></div>
-  <div class="cols">${col("new","New","")}${col("preparing","Preparing","p")}${col("ready","Ready","r")}</div>
-  <p class="note" style="margin-top:12px">Total aaj na served orders: ${served.length} · ${rs(served.reduce((a,o)=>a+o.total,0))}</p></div>`;
-  app.onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;orders=load();const o=orders.find(x=>x.id==b.dataset.o);
-    if(o&&NEXT[o.status]){o.status=NEXT[o.status][0];save();renderKitchen()}};
-  $("#clr").onclick=()=>{orders=load().filter(o=>o.status!=="served");save();renderKitchen()};
-  $("#demo").onclick=()=>{orders=load();const a=MENU[Math.floor(Math.random()*MENU.length)],b=MENU[Math.floor(Math.random()*MENU.length)];
+/* ================= CHEF ================= */
+function card(o,cls,btn,to){
+  return`<div class="oc ${cls}"><div class="t"><span>Table ${o.table}</span><small>#${o.id} · ${mins(o.ts)} min</small></div>
+  <ul>${o.items.map(i=>`<li><b>${i.qty}×</b> ${i.name}</li>`).join("")}</ul>${btn?`<button class="go" data-o="${o.id}" data-to="${to}">${btn} ›</button>`:""}</div>`;
+}
+function board(title,list,cls,btn,to){
+  return`<div class="col"><h3><span>${title}</span><b>${list.length}</b></h3>${list.map(o=>card(o,cls,btn,to)).join("")||`<div class="empty">Kai nathi</div>`}</div>`;
+}
+function wireOrders(){app.onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;
+  tx(()=>{const o=S.orders.find(x=>x.id==b.dataset.o);if(o)o.status=b.dataset.to});render()}}
+const by=st=>S.orders.filter(o=>o.status===st).sort((a,b)=>a.ts-b.ts);
+function renderChef(){
+  app.innerHTML=`<div class="kit"><div class="kh"><div><h2>👨‍🍳 Chef · ${RESTAURANT}</h2><small>Navo order aave → cook kari ne Ready karo</small></div>
+  <button class="sm" id="demo">+ Demo order</button></div>
+  <div class="cols">${board("New orders",by("new"),"","Start cooking","preparing")}${board("Cooking",by("preparing"),"p","Mark ready","ready")}${board("Ready · waiter ne gayu",by("ready"),"r","","")}</div></div>`;
+  wireOrders();
+  $("#demo").onclick=()=>{tx(()=>{const a=MENU[Math.floor(Math.random()*MENU.length)],b=MENU[Math.floor(Math.random()*MENU.length)];
     const items=a===b?[{name:a.n,price:a.p,qty:2}]:[{name:a.n,price:a.p,qty:1},{name:b.n,price:b.p,qty:1}];
-    const id=orders.reduce((m,o)=>Math.max(m,o.id),100)+1;
-    orders.push({id,table:1+Math.floor(Math.random()*TABLES),items,total:items.reduce((s,i)=>s+i.price*i.qty,0),status:"new",ts:Date.now()});save();renderKitchen()};
+    S.orders.push({id:nid(),table:1+Math.floor(Math.random()*TABLES),items,total:items.reduce((s,i)=>s+i.price*i.qty,0),status:"new",ts:Date.now()})});render()};
 }
-setInterval(()=>{if(route().p==="k")renderKitchen()},30000);
 
-/* ---------- Table QR ---------- */
+/* ================= WAITER ================= */
+function renderWaiter(){
+  const eating=S.orders.filter(o=>o.status==="served"&&!o.billId).sort((a,b)=>b.ts-a.ts);
+  app.innerHTML=`<div class="kit"><div class="kh"><div><h2>🛎️ Waiter · ${RESTAURANT}</h2><small>Ready dish table par pahonchado</small></div></div>
+  <div class="cols">${board("Cooking · aavi rahyu",by("preparing"),"p","","")}${board("Ready · lai jao",by("ready"),"r","Served to table","served")}${board("Served · table par",eating,"b","","")}</div></div>`;
+  wireOrders();
+}
+
+/* ================= COUNTER ================= */
+function renderCounter(){
+  const tables=[...new Set(S.orders.filter(o=>!o.billId).map(o=>o.table))].sort((a,b)=>a-b);
+  const tcards=tables.map(t=>{const os=curOrders(t),all=os.every(o=>o.status==="served"),sub=os.reduce((s,o)=>s+o.total,0),asked=S.req[t];
+    return`<div class="oc ${all?"b":"p"}"><div class="t"><span>Table ${t}</span><small>${asked?`<span class="tag r">Bill requested</span>`:""}</small></div>
+    <ul>${sumItems(os).map(i=>`<li><b>${i.qty}×</b> ${i.name}</li>`).join("")}</ul>
+    <div class="row2" style="font-size:12px;color:var(--mu);margin-bottom:8px"><span>${all?`<span class="tag g">Badhu served</span>`:`<span class="tag w">Haju serve baki</span>`}</span><b style="color:var(--tx)">${rs(sub)} + GST</b></div>
+    <button class="go" data-send="${t}"${all?"":" disabled style='opacity:.4;cursor:not-allowed'"}>Send bill to customer ›</button></div>`}).join("")||`<div class="empty">Koi active table nathi</div>`;
+  const live=S.bills.filter(b=>b.status!=="done").sort((a,b)=>a.ts-b.ts);
+  const bcards=live.map(b=>`<div class="oc ${b.status==="paid"?"r":"p"}"><div class="t"><span>Table ${b.table} · ${rs(b.total)}</span><small>Bill #${b.id}</small></div>
+    <div style="margin:8px 0">${b.status==="sent"?`<span class="tag w">Customer pay kare chhe…</span>`:`<span class="tag g">${b.method} thi paid</span>`}</div>
+    ${b.status==="paid"?`<button class="go" data-conf="${b.id}">Payment mali gayu ✓ Confirm</button>`:""}</div>`).join("")||`<div class="empty">Koi pending bill nathi</div>`;
+  const done=S.bills.filter(b=>b.status==="done"),collected=done.reduce((s,b)=>s+b.total,0);
+  const rv=[...S.reviews].sort((a,b)=>b.ts-a.ts),avg=rv.length?(rv.reduce((s,r)=>s+r.stars,0)/rv.length).toFixed(1):"–";
+  app.innerHTML=`<div class="kit"><div class="kh"><div><h2>💳 Counter · ${RESTAURANT}</h2><small>Aaj nu collection: <b style="color:var(--ok)">${rs(collected)}</b> · ${done.length} bills</small></div></div>
+  <div class="cols"><div class="col"><h3><span>Tables · Bill moko</span><b>${tables.length}</b></h3>${tcards}</div>
+  <div class="col"><h3><span>Bills & Payments</span><b>${live.length}</b></h3>${bcards}</div>
+  <div class="col"><h3><span>⭐ Reviews · avg ${avg}</span><b>${rv.length}</b></h3>${rv.map(r=>`<div class="rv"><span class="s">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</span> <small style="color:var(--mu)">Table ${r.table}</small><div>${esc(r.text)||`<i style="color:var(--mu)">(no comment)</i>`}</div></div>`).join("")||`<div class="empty">Haju review nathi</div>`}</div></div></div>`;
+  app.onclick=e=>{
+    const s=e.target.closest("[data-send]"),c=e.target.closest("[data-conf]");
+    if(s&&!s.disabled){const t=+s.dataset.send;tx(()=>{const os=curOrders(t);if(!os.length)return;const sub=os.reduce((a,o)=>a+o.total,0),tax=Math.round(sub*GST),id=nid();
+      S.bills.push({id,table:t,sub,tax,total:sub+tax,status:"sent",ts:Date.now()});os.forEach(o=>o.billId=id);delete S.req[t]});render()}
+    if(c){tx(()=>{const b=S.bills.find(x=>x.id==c.dataset.conf);if(b)b.status="done"});render()}
+  };
+}
+
+/* ================= TABLE QR ================= */
 function renderQR(){
-  app.onclick=null;
   app.innerHTML=`<div class="qrs"><div class="kh"><h2>🔳 Table QR codes</h2></div>
   <p class="note" style="text-align:left;padding:0">Darek table mate ek QR. Print kari ne table par chipkavo. "Open" dabavi ne customer-view test karo.</p>
   <div class="grid">${Array.from({length:TABLES},(_,i)=>`<div class="qc">${qrSvg(baseUrl()+"#table-"+(i+1))}<b>${RESTAURANT} · Table ${i+1}</b><small>Scan to order</small><br><a href="#table-${i+1}">Open →</a></div>`).join("")}</div></div>`;
 }
-app.onclick=null;
 render();
 </script>
 </body>
