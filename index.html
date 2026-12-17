@@ -34,6 +34,7 @@ button{font:inherit;color:inherit;border:0;background:none}
 .prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff14}.prog i{display:block;height:100%;width:0;background:var(--red2);transition:width .6s}
 #cur.bn{animation:bn .55s ease-in-out infinite alternate}@keyframes bn{to{transform:translateY(-9px)}}
 .hl{outline:3px solid var(--wa);outline-offset:3px;animation:hlp .6s ease-in-out infinite alternate}@keyframes hlp{to{outline-color:#fff;outline-offset:6px}}
+#mute{position:absolute;right:12px;top:10px;z-index:40;pointer-events:auto;background:#000a;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:16px;cursor:pointer}
 #hint{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);background:var(--wa);color:#2a1d00;font-weight:800;font-size:13px;border-radius:999px;padding:8px 16px;opacity:0;transition:opacity .25s;white-space:nowrap;z-index:25}
 #manual{margin-top:4px;background:transparent;border:2px solid var(--red2);color:#fff;font-weight:800;font-size:17px;border-radius:999px;padding:14px 34px;cursor:pointer}
 #cur{pointer-events:none;position:absolute;font-size:44px;line-height:1;opacity:0;z-index:20;transition:left .7s ease,top .7s ease,opacity .3s;filter:drop-shadow(0 4px 6px #000a)}
@@ -142,7 +143,7 @@ button{font:inherit;color:inherit;border:0;background:none}
 <div id="land">
   <div class="k">AUTOMATIC DEMO</div>
   <h1>Restaurant QR System</h1>
-  <p>Scan → Order → Cook → Serve → Bill → Pay → Review.<br>Auto: fakt jovo, kai click nahi. Manual: glow vala button tame dabavo.</p>
+  <p>Scan → Order → Cook → Serve → Bill → Pay → Review.<br>Auto: fakt jovo, kai click nahi. Manual: glow vala button tame dabavo.<br>🔊 Voice-over ane music chhe — sound chalu rakhjo.</p>
   <button id="play">▶ Play Demo (Auto)</button>
   <button id="manual">👆 Manual Try karo</button>
   <a href="app.html">Full working app (4 screen) →</a>
@@ -154,6 +155,7 @@ button{font:inherit;color:inherit;border:0;background:none}
     <div class="dev dphone" id="dev"></div>
     <div class="cap"><span class="role" id="role"></span><span id="txt"></span></div>
     <div class="prog"><i id="pg"></i></div>
+    <button id="mute" title="Sound on/off">🔊</button>
     <div id="hint">👆 Glow vala button dabavo</div>
     <div id="cur">👆</div>
     <div id="end">
@@ -188,7 +190,26 @@ const ROLE={c:["📱 CUSTOMER","#d7192d"],k:["👨‍🍳 CHEF","#c98a0f"],w:["�
 /* ---------- helpers ---------- */
 let ac=null;
 function beep(f=880,d=.18,n=2){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*(d+.08);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}}catch(e){}}
-function say(r,t){const x=$("#role");x.textContent=ROLE[r][0];x.style.background=ROLE[r][1];const e=$("#txt");e.style.opacity=0;setTimeout(()=>{e.textContent=t;e.style.opacity=1},150)}
+let SOUND=true;
+function speak(t){if(!SOUND||!window.speechSynthesis)return;try{const sy=speechSynthesis;sy.cancel();
+  const clean=t.replace(/[\u{1F000}-\u{1FFFF}\u{2190}-\u{2BFF}\u{FE0F}\u{2705}\u{2713}\u{2714}]/gu,"").replace(/[—→·]/g,",").replace(/'/g,"").replace(/\s+/g," ").trim();
+  const u=new SpeechSynthesisUtterance(clean);const v=sy.getVoices();
+  u.voice=v.find(x=>x.lang==="en-IN")||v.find(x=>/^hi/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;u.lang=u.voice?u.voice.lang:"en-IN";u.rate=1.05;u.volume=1;sy.speak(u)}catch(e){}}
+const Music={t:null,next:0,bar:0,g:null,lp:null,
+ CH:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],
+ start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();this.stop();
+   this.g=ac.createGain();this.g.gain.value=SOUND?.07:0;this.lp=ac.createBiquadFilter();this.lp.type="lowpass";this.lp.frequency.value=1400;this.lp.connect(this.g);this.g.connect(ac.destination);
+   this.next=ac.currentTime+.1;this.bar=0;this.sched();this.t=setInterval(()=>this.sched(),1000)}catch(e){}},
+ sched(){while(this.next<ac.currentTime+4){const c=this.CH[this.bar%4],T=this.next,L=3.2;
+   c.forEach(f=>this.note(f/2,T,L,"sine",.5,.9));
+   for(let i=0;i<8;i++)this.note(c[i%3]*(i%4===3?2:1),T+i*.4,.5,"triangle",.35,.02);
+   this.next+=L;this.bar++}},
+ note(f,t,d,type,vol,att){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(this.lp);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)},
+ stop(){clearInterval(this.t);if(this.g){try{this.g.gain.setTargetAtTime(0,ac.currentTime,.4);const g=this.g;setTimeout(()=>{try{g.disconnect()}catch(e){}},1500)}catch(e){}this.g=null}},
+ mute(m){if(this.g)this.g.gain.setTargetAtTime(m?0:.07,ac.currentTime,.1)}};
+$("#mute").onclick=()=>{SOUND=!SOUND;$("#mute").textContent=SOUND?"🔊":"🔇";Music.mute(!SOUND);if(!SOUND)try{speechSynthesis.cancel()}catch(e){}};
+function say(r,t){speak(t);const x=$("#role");x.textContent=ROLE[r][0];x.style.background=ROLE[r][1];const e=$("#txt");e.style.opacity=0;setTimeout(()=>{e.textContent=t;e.style.opacity=1},150)}
 $("#txt").style.transition="opacity .3s";
 function setStep(i){$("#steps").innerHTML=STEPS.map((s,k)=>`<span class="${k<i?"done":k===i?"on":""}">${s}</span>`).join("")}
 let scn=0;const TOTALSCENES=15;
@@ -355,16 +376,16 @@ async function play(){
   await screen("wide",`<div class="wide" style="height:100%">${counterHTML()}</div>`);toast("⭐ Navo review · 5 stars");prog();await sleep(5200);if(!ok())return;
 
   /* end */
-  cur.style.opacity=0;$("#end").style.display="flex";$("#pg").style.width="100%";
+  cur.style.opacity=0;$("#end").style.display="flex";$("#pg").style.width="100%";speak("Aa chhe Red Fork QR restaurant system. Order thi review sudhi, badhu ek j system ma, real time ma.");setTimeout(()=>Music.stop(),9000);
 }
 
 async function start(m){
   MANUAL=!!m;show.style.pointerEvents=MANUAL?"auto":"none";land.style.display="none";show.style.display="block";
   try{await (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){}
-  fit();await sleep(300);fit();beep(660,.08,1);play();
+  fit();await sleep(300);fit();beep(660,.08,1);try{speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}Music.start();play();
 }
 $("#play").onclick=()=>start(false);$("#manual").onclick=()=>start(true);
-$("#again").onclick=()=>{$("#end").style.display="none";play()};
+$("#again").onclick=()=>{$("#end").style.display="none";Music.start();play()};
 $("#end").style.pointerEvents="auto";
 </script>
 </body>
