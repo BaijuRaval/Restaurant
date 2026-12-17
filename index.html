@@ -32,7 +32,11 @@ button{font:inherit;color:inherit;border:0;background:none}
 .role{font-weight:800;font-size:15px;border-radius:12px;padding:8px 14px;color:#fff;white-space:nowrap;transition:background .3s}
 #txt{font-size:19px;font-weight:700;line-height:1.35;min-height:76px;display:flex;align-items:center}
 .prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff14}.prog i{display:block;height:100%;width:0;background:var(--red2);transition:width .6s}
-#cur{position:absolute;font-size:44px;line-height:1;opacity:0;z-index:20;transition:left .7s ease,top .7s ease,opacity .3s;filter:drop-shadow(0 4px 6px #000a)}
+#cur.bn{animation:bn .55s ease-in-out infinite alternate}@keyframes bn{to{transform:translateY(-9px)}}
+.hl{outline:3px solid var(--wa);outline-offset:3px;animation:hlp .6s ease-in-out infinite alternate}@keyframes hlp{to{outline-color:#fff;outline-offset:6px}}
+#hint{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);background:var(--wa);color:#2a1d00;font-weight:800;font-size:13px;border-radius:999px;padding:8px 16px;opacity:0;transition:opacity .25s;white-space:nowrap;z-index:25}
+#manual{margin-top:4px;background:transparent;border:2px solid var(--red2);color:#fff;font-weight:800;font-size:17px;border-radius:999px;padding:14px 34px;cursor:pointer}
+#cur{pointer-events:none;position:absolute;font-size:44px;line-height:1;opacity:0;z-index:20;transition:left .7s ease,top .7s ease,opacity .3s;filter:drop-shadow(0 4px 6px #000a)}
 .rip{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff8;z-index:19;animation:rp .7s ease-out forwards}
 @keyframes rp{to{transform:scale(4.5);opacity:0}}
 .pressed{transform:scale(.93)!important;filter:brightness(1.3)}
@@ -138,9 +142,10 @@ button{font:inherit;color:inherit;border:0;background:none}
 <div id="land">
   <div class="k">AUTOMATIC DEMO</div>
   <h1>Restaurant QR System</h1>
-  <p>Scan → Order → Cook → Serve → Bill → Pay → Review.<br>Badhu automatic. Fakt jovo — kai click karvanu nathi.</p>
-  <button id="play">▶ Play Demo</button>
-  <a href="app.html">Interactive version kholo →</a>
+  <p>Scan → Order → Cook → Serve → Bill → Pay → Review.<br>Auto: fakt jovo, kai click nahi. Manual: glow vala button tame dabavo.</p>
+  <button id="play">▶ Play Demo (Auto)</button>
+  <button id="manual">👆 Manual Try karo</button>
+  <a href="app.html">Full working app (4 screen) →</a>
 </div>
 
 <div id="show">
@@ -149,6 +154,7 @@ button{font:inherit;color:inherit;border:0;background:none}
     <div class="dev dphone" id="dev"></div>
     <div class="cap"><span class="role" id="role"></span><span id="txt"></span></div>
     <div class="prog"><i id="pg"></i></div>
+    <div id="hint">👆 Glow vala button dabavo</div>
     <div id="cur">👆</div>
     <div id="end">
       <h2>🍴 Red Fork · QR Restaurant System</h2>
@@ -163,7 +169,7 @@ button{font:inherit;color:inherit;border:0;background:none}
 <script>
 const $=(s,r=document)=>r.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const land=$("#land"),show=$("#show"),stage=$("#stage"),dev=$("#dev"),cur=$("#cur");
-let SC=1,run=0;
+let SC=1,run=0,MANUAL=false;
 function fit(){SC=Math.min(innerWidth/540,innerHeight/960);stage.style.setProperty("--s",SC)}
 addEventListener("resize",fit);fit();
 
@@ -188,9 +194,13 @@ function setStep(i){$("#steps").innerHTML=STEPS.map((s,k)=>`<span class="${k<i?"
 let scn=0;const TOTALSCENES=15;
 function prog(){$("#pg").style.width=Math.min(100,++scn/TOTALSCENES*100)+"%"}
 async function screen(kind,html){cur.style.opacity=0;dev.style.opacity=0;await sleep(350);dev.className="dev d"+kind;dev.innerHTML=html;dev.style.opacity=1;await sleep(450)}
-async function tap(t){const el=typeof t==="string"?$(t):t;const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();
-  const x=(r.left+r.width/2-s.left)/SC,y=(r.top+r.height/2-s.top)/SC;
-  cur.style.opacity=1;cur.style.left=(x-14)+"px";cur.style.top=(y-6)+"px";await sleep(800);
+async function tap(t){const el=typeof t==="string"?$(t):t;const r=el.getBoundingClientRect(),st=stage.getBoundingClientRect();
+  const x=(r.left+r.width/2-st.left)/SC,y=(r.top+r.height/2-st.top)/SC;
+  cur.style.opacity=1;cur.style.left=(x-14)+"px";cur.style.top=(y-6)+"px";
+  if(MANUAL){await sleep(500);el.classList.add("hl");cur.classList.add("bn");$("#hint").style.opacity=1;
+    await new Promise(res=>{const h=e=>{if(el.contains(e.target)){show.removeEventListener("click",h,true);res()}};show.addEventListener("click",h,true)});
+    $("#hint").style.opacity=0;el.classList.remove("hl");cur.classList.remove("bn")}
+  else await sleep(800);
   const rp=document.createElement("div");rp.className="rip";rp.style.left=x+"px";rp.style.top=y+"px";stage.appendChild(rp);setTimeout(()=>rp.remove(),700);
   el.classList.add("pressed");await sleep(280);el.classList.remove("pressed");await sleep(120)}
 function toast(h){const t=$(".toast");t.innerHTML=h;t.classList.add("show");beep(988,.14,2);setTimeout(()=>t.classList.remove("show"),3000)}
@@ -334,7 +344,7 @@ async function play(){
   await screen("phone",`<div class="phone" style="height:100%"><div class="sheet"><div class="hero"><div class="em" style="animation:none">✅</div><h3>Payment confirm! Thank you</h3><p>Tamaro anubhav kevo hato?</p></div>
    <div class="stars" id="stars">${[1,2,3,4,5].map(()=>"<span>★</span>").join("")}</div><div class="ta" id="rt" style="color:var(--mu)">Be shabdo lakho…</div><div class="big" id="sb">Review moklo</div></div></div>`);
   await sleep(1400);const sp=[...document.querySelectorAll("#stars span")];
-  for(const s of sp){await tap(s);sp.slice(0,sp.indexOf(s)+1).forEach(x=>x.classList.add("on"));if(!ok())return}
+  for(const s of (MANUAL?[sp[4]]:sp)){await tap(s);sp.slice(0,sp.indexOf(s)+1).forEach(x=>x.classList.add("on"));if(!ok())return}
   const msg="Khub saru khana ane fast service! 😍";$("#rt").style.color="var(--tx)";$("#rt").textContent="";
   for(const ch of msg){$("#rt").textContent+=ch;await sleep(55);if(!ok())return}
   await sleep(500);await tap("#sb");
@@ -348,12 +358,12 @@ async function play(){
   cur.style.opacity=0;$("#end").style.display="flex";$("#pg").style.width="100%";
 }
 
-async function start(){
-  land.style.display="none";show.style.display="block";
+async function start(m){
+  MANUAL=!!m;show.style.pointerEvents=MANUAL?"auto":"none";land.style.display="none";show.style.display="block";
   try{await (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){}
   fit();await sleep(300);fit();beep(660,.08,1);play();
 }
-$("#play").onclick=start;
+$("#play").onclick=()=>start(false);$("#manual").onclick=()=>start(true);
 $("#again").onclick=()=>{$("#end").style.display="none";play()};
 $("#end").style.pointerEvents="auto";
 </script>
