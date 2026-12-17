@@ -120,6 +120,19 @@ body.embed .kit{margin:0;padding:10px}
 .fr{background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .fr h4{font-size:12.5px;padding:8px 12px;background:var(--card2);letter-spacing:.4px}
 .fr iframe{border:0;width:100%;height:700px;background:var(--bg)}
+.ctl{display:flex;gap:8px;justify-content:center;margin:0 0 10px}
+.ctl button{background:var(--red);color:#fff;border-radius:999px;padding:10px 20px;font-weight:800;font-size:13px}
+.ctl button.g{background:var(--card);border:1px solid var(--line);color:var(--mu)}
+.cap{max-width:1100px;margin:0 auto 12px;padding:0 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cap div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:700;line-height:1.45;min-height:64px}
+.cap div small{display:block;font-size:10.5px;letter-spacing:.7px;color:var(--mu);margin-bottom:3px}
+.cap .a{border-color:var(--red2)}.cap .e{border-color:var(--ok)}
+@media(max-width:700px){.cap{grid-template-columns:1fr}}
+.fr.act{border-color:var(--red2);box-shadow:0 0 0 3px #ff4a5c66}
+.fr.fx{border-color:var(--ok);box-shadow:0 0 0 3px #2fbf7155}
+.fr.act h4{background:var(--red)}.fr.fx h4{background:#1d6b43}
+.hl{outline:4px solid var(--wa)!important;outline-offset:3px;animation:pl .5s ease-in-out infinite alternate}
+@keyframes pl{to{outline-color:#fff}}
 .how{max-width:760px;margin:26px auto 0;padding:0 16px;color:var(--mu);font-size:12.5px;line-height:1.6}
 .how b{color:var(--tx)}
 </style>
@@ -206,16 +219,57 @@ window.addEventListener("hashchange",()=>{view="menu";render()});
 
 /* ================= LIVE DEMO (4 screens together) ================= */
 function renderDemo(){
-  app.innerHTML=`<div class="flow">
-   <span><b>1</b>Customer QR scan + order</span><span><b>2</b>Chef cook kare</span><span><b>3</b>Waiter serve kare</span>
-   <span><b>4</b>Counter bill moke</span><span><b>5</b>Customer pay kare</span><span><b>6</b>Counter confirm kare</span><span><b>7</b>Customer review aape</span></div>
+  playTok++;
+  app.innerHTML=`<div class="ctl"><button id="ap">▶ Auto Play (badhu automatic)</button><button class="g" id="as">■ Stop</button></div>
+  <div class="cap"><div class="a"><small>👉 ACTION</small><span id="ca">Auto Play dabavo — badhu automatic thase.</span></div><div class="e"><small>⚡ EFFECT (biji screen par)</small><span id="ce">Ek screen ni action thi biji screen ma su badlay e ahi dekhase.</span></div></div>
   <div class="demo">
-   <div class="fr"><h4>📱 CUSTOMER (Table 5)</h4><iframe src="?embed=1#table-5" title="Customer"></iframe></div>
-   <div class="fr"><h4>👨‍🍳 CHEF (Kitchen)</h4><iframe src="?embed=1#chef" title="Chef"></iframe></div>
-   <div class="fr"><h4>🛎️ WAITER</h4><iframe src="?embed=1#waiter" title="Waiter"></iframe></div>
-   <div class="fr"><h4>💳 COUNTER</h4><iframe src="?embed=1#counter" title="Counter"></iframe></div>
+   <div class="fr" id="f-c"><h4>📱 CUSTOMER (Table 5)</h4><iframe src="?embed=1#table-5" title="Customer"></iframe></div>
+   <div class="fr" id="f-k"><h4>👨‍🍳 CHEF (Kitchen)</h4><iframe src="?embed=1#chef" title="Chef"></iframe></div>
+   <div class="fr" id="f-w"><h4>🛎️ WAITER</h4><iframe src="?embed=1#waiter" title="Waiter"></iframe></div>
+   <div class="fr" id="f-b"><h4>💳 COUNTER</h4><iframe src="?embed=1#counter" title="Counter"></iframe></div>
   </div>`;
+  $("#ap").onclick=autoPlay;$("#as").onclick=()=>{playTok++;setCap("Stop kariyu.","Pharithi Auto Play dabavo.",[],[])};
 }
+let playTok=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const FR={c:"#f-c",k:"#f-k",w:"#f-w",b:"#f-b"};
+function setCap(a,e,act,fx){$("#ca").textContent=a;$("#ce").textContent=e;
+  Object.keys(FR).forEach(k=>{$(FR[k]).classList.toggle("act",act.includes(k));$(FR[k]).classList.toggle("fx",fx.includes(k))})}
+function send(f,msg){const w=$(FR[f]+" iframe").contentWindow;w.postMessage(Object.assign({rf:1},msg),"*")}
+const AUTO=[
+ {f:"c",acts:['.chip[data-c="Starters"]','button[data-p="pt"]','.chip[data-c="Main Course"]','button[data-p="bc"]','.chip[data-c="Drinks"]','button[data-p="ch"]','#vc','#po'],
+  a:"Customer QR scan kari ne 3 dish select kare ane Place order dabave.",e:"CHEF na screen par navo order turant aavi gayo. Customer ne 'Order mokalyo' status dekhay.",fx:["k"]},
+ {f:"k",acts:['[data-to="preparing"]'],a:"Chef 'Start cooking' dabave.",e:"CUSTOMER ne status badlay: 'Chef cook kare chhe 👨‍🍳'. Waiter ne 'Cooking' column ma dekhay.",fx:["c","w"]},
+ {f:"k",acts:['[data-to="ready"]'],a:"Chef dish ready kari ne 'Mark ready' dabave.",e:"WAITER na screen par 'Ready · lai jao' ma aavi gayu. Customer ne 'Ready – waiter lai aave chhe'.",fx:["w","c"]},
+ {f:"w",acts:['[data-to="served"]'],a:"Waiter dish table par pahonchadi ne 'Served to table' dabave.",e:"CUSTOMER ne 'Served. Enjoy! 🍽️'. COUNTER par table 'Badhu served' thay jay, bill moki shakay.",fx:["c","b"]},
+ {f:"c",acts:['#rb'],a:"Customer jamya pachhi 'Bill mago' dabave.",e:"COUNTER par 'Bill requested' no tag aave.",fx:["b"]},
+ {f:"b",acts:['[data-send]'],a:"Counter 'Send bill to customer' dabave.",e:"CUSTOMER ni screen par bill (GST sathe) ane pay karvano option aavi gayo.",fx:["c"]},
+ {f:"c",acts:['#pay'],a:"Customer UPI thi 'Pay' dabave.",e:"COUNTER par 'UPI thi paid' dekhay ane Confirm button aave.",fx:["b"]},
+ {f:"b",acts:['[data-conf]'],a:"Counter payment check kari ne 'Confirm' dabave.",e:"CUSTOMER ni screen par review (⭐) aave. Counter ma collection vadhi gayu.",fx:["c","b"]},
+ {f:"c",acts:['#st button[data-n="5"]',{sel:'#rt',text:"Khub saru khana ane fast service!"},'#sb'],a:"Customer 5 ⭐ ane comment aapi ne Review moke.",e:"COUNTER na Reviews column ma review turant dekhay. Owner ne feedback maline!",fx:["b"]}
+];
+async function autoPlay(){
+  const tok=++playTok;
+  store.removeItem(KEY);S=blank();lastRaw=null;
+  Object.keys(FR).forEach(k=>send(k,{type:"reset"}));
+  setCap("Demo chalu thay chhe…","",[],[]);await sleep(1500);
+  for(const s of AUTO){
+    if(tok!==playTok)return;
+    setCap("👉 "+s.a,"⚡ "+s.e,[s.f],s.fx);
+    await sleep(1800);
+    for(const a of s.acts){if(tok!==playTok)return;send(s.f,typeof a==="string"?{type:"click",sel:a}:Object.assign({type:"click"},a));await sleep(1500)}
+    await sleep(3500);
+  }
+  if(tok===playTok)setCap("✅ Demo pura! Order thi review sudhi badhu automatic.","Counter na Reviews ane collection jovo. Real ma aa badhu Firebase thi alag alag device par chalse.",[],["b"]);
+}
+/* commands from the Live Demo page (auto play) */
+window.addEventListener("message",e=>{const d=e.data;if(!d||d.rf!==1)return;
+  if(d.type==="reset"){cart={};view="menu";cat=CATS[0];q="";S=load();render();return}
+  if(d.type==="click")tryClick(d.sel,d.text,0)});
+function tryClick(sel,text,n){const el=document.querySelector(sel);
+  if(!el){if(n<30)setTimeout(()=>tryClick(sel,text,n+1),200);return}
+  el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("hl");
+  setTimeout(()=>{const x=document.querySelector(sel)||el;x.classList.remove("hl");if(text!==undefined)x.value=text;else x.click()},800)}
 
 /* ================= CUSTOMER ================= */
 function renderScan(){
