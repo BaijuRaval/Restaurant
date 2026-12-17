@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Fork – QR Table Ordering</title>
+<meta name="claude:search" content="A working demo of a QR-code restaurant ordering system. A guest scans a table QR, browses a menu with categories and search, adds dishes to a cart and places an order. A kitchen screen shows new, preparing and ready orders, and a page makes printable QR codes for each table. Dark red and black look, like a food-delivery app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#0b0709;--card:#17121a;--card2:#201922;--red:#d7192d;--red2:#ff4a5c;--tx:#f6eff1;--mu:#b3a5ab;--ok:#2fbf71;--wa:#f2b134;--line:#2c2230}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#3a0a12 0,var(--bg) 60%);color:var(--tx);font-family:Montserrat,system-ui,sans-serif;min-height:100vh;padding-bottom:40px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;gap:6px;justify-content:center;padding:14px 10px 6px;flex-wrap:wrap}
+.top button{padding:9px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--mu)}
+.top button.on{background:var(--red);border-color:var(--red);color:#fff}
+.note{text-align:center;color:var(--mu);font-size:11.5px;padding:2px 14px 10px}
+</style>
+<nav class="top" id="nav">
+  <button data-go="" id="n-c">1 · Customer</button>
+  <button data-go="kitchen" id="n-k">2 · Kitchen</button>
+  <button data-go="qr" id="n-q">3 · Table QR</button>
+</nav>
+<p class="note">Demo: orders are shared between tabs of the same browser. A real restaurant needs a small server (see notes below).</p>
+
+<main id="app"></main>
+
+<style>
+.phone{max-width:430px;margin:8px auto;background:#120d14;border:1px solid var(--line);border-radius:28px;overflow:hidden;min-height:640px;position:relative;box-shadow:0 20px 60px #000a}
+.hd{background:linear-gradient(180deg,var(--red),#a30f20);padding:18px 16px 12px}
+.hd .r1{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px}
+.pill{background:#fff;color:var(--red);font-weight:800;font-size:12px;border-radius:999px;padding:5px 12px}
+.search{width:100%;margin-top:12px;padding:10px 14px;border-radius:12px;border:0;background:#fff;color:#222;font:500 13px Montserrat,sans-serif}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}
+.chip{white-space:nowrap;padding:7px 14px;border-radius:999px;background:var(--card2);font-size:12px;font-weight:700;color:var(--mu)}
+.chip.on{background:var(--red);color:#fff}
+.list{padding:8px 14px 110px;display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.ph{width:68px;height:68px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:38px;flex:none}
+.item .b{flex:1;min-width:0}
+.item h3{font-size:14px;font-weight:800}
+.item p{font-size:11.5px;color:var(--mu);margin:2px 0 6px}
+.item .pr{font-weight:800;font-size:14px}
+.add{border:1.5px solid var(--red2);color:var(--red2);border-radius:10px;padding:6px 14px;font-weight:800;font-size:12px}
+.step{display:inline-flex;align-items:center;gap:2px;background:var(--red);border-radius:10px;overflow:hidden}
+.step button{width:30px;height:30px;font-weight:800;font-size:16px;color:#fff}
+.step span{min-width:22px;text-align:center;font-weight:800;font-size:13px}
+.row2{display:flex;justify-content:space-between;align-items:center}
+.cartbar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--red);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;font-weight:800;font-size:14px;box-shadow:0 8px 24px #d7192d55}
+.sheet{position:absolute;inset:0;background:#120d14;padding:16px 16px 20px;overflow:auto;display:flex;flex-direction:column}
+.sheet h2{font-size:18px;margin-bottom:12px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding:14px 0}
+.big{width:100%;background:var(--red);border-radius:14px;padding:14px;font-weight:800;font-size:15px}
+.ghost{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font-weight:700;font-size:13px;color:var(--mu);margin-top:10px}
+.scan{padding:28px 20px;text-align:center}
+.scan h2{font-size:20px}.scan p{color:var(--mu);font-size:12.5px;margin:6px 0 18px}
+.qrbox{background:#fff;border-radius:18px;padding:14px;display:inline-block;border:3px solid var(--red)}
+.qrbox svg{display:block;width:190px;height:190px}
+.tsel{display:flex;gap:8px;justify-content:center;align-items:center;margin:16px 0;font-size:13px;color:var(--mu)}
+.tsel select{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:700 13px Montserrat,sans-serif}
+.track{display:grid;gap:0;margin:10px 0 18px}
+.st{display:flex;gap:12px;align-items:flex-start;padding-bottom:16px;position:relative;color:var(--mu);font-size:13px;font-weight:700}
+.st i{width:22px;height:22px;border-radius:50%;background:var(--card2);border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;z-index:1}
+.st:not(:last-child)::after{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
+.st.done{color:var(--tx)}.st.done i{background:var(--ok);border-color:var(--ok);color:#06210f}
+.st.now i{background:var(--red);border-color:var(--red2)}
+</style>
+<style>
+.kit{max-width:1100px;margin:10px auto;padding:0 12px}
+.kh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.kh h2{font-size:20px}
+.kh .acts{display:flex;gap:8px}
+.sm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.col{background:#120d14;border:1px solid var(--line);border-radius:18px;padding:12px;min-height:200px}
+.col h3{font-size:13px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
+.col h3 b{background:var(--card2);border-radius:999px;padding:1px 9px}
+.oc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:12px;margin-bottom:10px}
+.oc.p{border-left-color:var(--wa)}.oc.r{border-left-color:var(--ok)}
+.oc .t{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.oc .t small{color:var(--mu);font-weight:600;font-size:11px}
+.oc ul{list-style:none;padding:8px 0;font-size:13px;display:grid;gap:3px}
+.oc .go{width:100%;border-radius:10px;padding:9px;font-weight:800;font-size:13px;background:var(--red)}
+.oc.p .go{background:var(--wa);color:#2a1d00}.oc.r .go{background:var(--ok);color:#06210f}
+.empty{color:var(--mu);font-size:12px;text-align:center;padding:24px 0}
+.qrs{max-width:1000px;margin:10px auto;padding:0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:12px}
+.qc{background:#fff;color:#111;border-radius:16px;padding:14px;text-align:center;border-bottom:6px solid var(--red)}
+.qc svg{width:100%;height:auto;display:block}
+.qc b{display:block;font-size:15px;margin-top:6px}.qc small{font-size:10.5px;color:#555}
+.qc a{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--red);text-decoration:none}
+.how{max-width:760px;margin:26px auto 0;padding:0 16px;color:var(--mu);font-size:12.5px;line-height:1.6}
+.how b{color:var(--tx)}
+</style>
+
+<section class="how">
+  <b>Real restaurant ma kevi rite chalse:</b> (1) darek table par alag QR → link <i>…#table-5</i>. (2) Customer scan kare, menu khule, order mokle. (3) Order server/database ma jay, kitchen screen par turant dekhay. (4) Status badlay to customer na phone par pan badlay. Aa demo ma server nathi, etle be tab same browser ma khulla rakho to sync dekhase.
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const RESTAURANT="Red Fork", KEY="rf_orders_v1", TABLES=8;
+const CATS=["Starters","Main Course","Pizza","Drinks"];
+const MENU=[
+ {id:"pt",c:"Starters",n:"Paneer Tikka",d:"Smoky tandoori cubes",p:249,e:"🍢"},
+ {id:"sr",c:"Starters",n:"Veg Spring Roll",d:"Crispy, with sweet chilli",p:179,e:"🥟"},
+ {id:"fr",c:"Starters",n:"Masala Fries",d:"Peri peri dust",p:129,e:"🍟"},
+ {id:"bc",c:"Main Course",n:"Butter Chicken",d:"Creamy tomato gravy",p:349,e:"🍛"},
+ {id:"db",c:"Main Course",n:"Dum Biryani",d:"Slow-cooked, aromatic",p:329,e:"🍚"},
+ {id:"dm",c:"Main Course",n:"Dal Makhani",d:"Overnight black lentils",p:269,e:"🥘"},
+ {id:"cb",c:"Main Course",n:"Classic Burger",d:"Double patty, cheese",p:219,e:"🍔"},
+ {id:"mp",c:"Pizza",n:"Margherita Pizza",d:"Wood-fired, cheesy",p:299,e:"🍕"},
+ {id:"fp",c:"Pizza",n:"Farmhouse Pizza",d:"Veggies, olives, corn",p:349,e:"🍕"},
+ {id:"rm",c:"Drinks",n:"Red Mojito",d:"Fresh & fizzy",p:149,e:"🍹"},
+ {id:"cc",c:"Drinks",n:"Cold Coffee",d:"Thick and chilled",p:129,e:"🥤"},
+ {id:"ch",c:"Drinks",n:"Masala Chai",d:"Kulhad, ginger-cardamom",p:59,e:"☕"}
+];
+const byId=Object.fromEntries(MENU.map(m=>[m.id,m]));
+const $=s=>document.querySelector(s), app=$("#app");
+const rs=n=>"Rs "+n;
+let mem=[], orders=load(), cart={}, cat=CATS[0], q="", view="menu", lastId=null;
+
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return mem}}
+function save(){mem=orders;try{localStorage.setItem(KEY,JSON.stringify(orders))}catch(e){}}
+window.addEventListener("storage",e=>{if(e.key===KEY){orders=load();refresh()}});
+function baseUrl(){return location.href.split("#")[0]}
+function route(){const h=location.hash.slice(1);const m=/^table-(\d{1,2})$/.exec(h);
+  if(h==="kitchen")return{p:"k"};if(h==="qr")return{p:"q"};
+  if(m&&+m[1]>=1&&+m[1]<=TABLES)return{p:"c",t:+m[1]};return{p:"c",t:0}}
+function qrSvg(text){const x=qrcode(0,"M");x.addData(text);x.make();return x.createSvgTag({cellSize:4,margin:0,scalable:true})}
+
+function render(){
+  app.onclick=null;const r=route();
+  $("#n-c").classList.toggle("on",r.p==="c");$("#n-k").classList.toggle("on",r.p==="k");$("#n-q").classList.toggle("on",r.p==="q");
+  if(r.p==="k")return renderKitchen();
+  if(r.p==="q")return renderQR();
+  r.t?renderCustomer(r.t):renderScan();
+}
+function refresh(){const r=route();if(r.p==="k")renderKitchen();else if(r.p==="c"&&r.t&&view==="status")renderCustomer(r.t)}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go;
+  location.hash=g;render()});
+window.addEventListener("hashchange",()=>{view="menu";render()});
+
+/* ---------- Customer ---------- */
+function renderScan(){
+  app.innerHTML=`<div class="phone"><div class="hd"><div class="r1"><div class="logo">${RESTAURANT.toUpperCase()}</div></div></div>
+  <div class="scan"><h2>Scan to order</h2><p>Table par lagelo QR scan karo. Menu seedho tamara mobile ma khulse.</p>
+  <div class="qrbox" id="sq"></div>
+  <div class="tsel">Table <select id="ts">${Array.from({length:TABLES},(_,i)=>`<option value="${i+1}"${i==4?" selected":""}>${i+1}</option>`).join("")}</select></div>
+  <button class="big" id="sc">📷 Scan karo (demo)</button>
+  <p style="margin-top:14px">Asli ma phone camera QR scan kare ane link khule.</p></div></div>`;
+  const draw=()=>{$("#sq").innerHTML=qrSvg(baseUrl()+"#table-"+$("#ts").value)};
+  draw();$("#ts").onchange=draw;$("#sc").onclick=()=>{location.hash="table-"+$("#ts").value};
+}
+function cartCount(){return Object.values(cart).reduce((a,b)=>a+b,0)}
+function cartTotal(){return Object.entries(cart).reduce((a,[k,v])=>a+byId[k].p*v,0)}
+function ctrl(id){const n=cart[id]||0;return n?`<div class="step"><button data-m="${id}" aria-label="less">−</button><span>${n}</span><button data-p="${id}" aria-label="more">+</button></div>`:`<button class="add" data-p="${id}">ADD +</button>`}
+function renderCustomer(t){
+  if(view==="status")return renderStatus(t);
+  if(view==="cart")return renderCart(t);
+  const mine=orders.filter(o=>o.table===t&&o.status!=="served").length;
+  app.innerHTML=`<div class="phone"><div class="hd"><div class="r1"><div class="logo">${RESTAURANT.toUpperCase()}</div><div class="pill">Table ${String(t).padStart(2,"0")}</div></div>
+  <input class="search" id="sr" placeholder="Search dishes…" value="${q.replace(/"/g,"&quot;")}"></div>
+  <div class="chips" id="ch">${CATS.map(c=>`<button class="chip${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("")}${mine?`<button class="chip" data-st="1">🧾 My orders (${mine})</button>`:""}</div>
+  <div class="list" id="ls"></div><div id="cb"></div></div>`;
+  $("#sr").oninput=e=>{q=e.target.value;drawList()};
+  $("#ch").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.st){view="status";return renderCustomer(t)} cat=b.dataset.c;q="";$("#sr").value="";
+    document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.c===cat));drawList()};
+  $("#ls").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.p||b.dataset.m;
+    if(b.dataset.p)cart[id]=(cart[id]||0)+1;else{cart[id]--;if(cart[id]<=0)delete cart[id]}drawList()};
+  drawList();
+}
+function drawList(){
+  const s=q.trim().toLowerCase();
+  const items=MENU.filter(m=>s?m.n.toLowerCase().includes(s):m.c===cat);
+  $("#ls").innerHTML=items.length?items.map(m=>`<div class="item"><div class="ph">${m.e}</div><div class="b"><h3>${m.n}</h3><p>${m.d}</p><div class="row2"><span class="pr">${rs(m.p)}</span>${ctrl(m.id)}</div></div></div>`).join(""):`<div class="empty">Kai maliyu nahi</div>`;
+  const n=cartCount();
+  $("#cb").innerHTML=n?`<button class="cartbar" id="vc"><span>${n} item${n>1?"s":""} | ${rs(cartTotal())}</span><span>View Cart ›</span></button>`:"";
+  if(n)$("#vc").onclick=()=>{view="cart";renderCustomer(route().t)};
+}
+function renderCart(t){
+  const ids=Object.keys(cart);
+  app.innerHTML=`<div class="phone"><div class="sheet"><h2>Your order · Table ${t}</h2>
+  ${ids.map(id=>`<div class="line"><span>${byId[id].n}<br><small style="color:var(--mu)">${rs(byId[id].p)} each</small></span><div class="step"><button data-m="${id}">−</button><span>${cart[id]}</span><button data-p="${id}">+</button></div><span>${rs(byId[id].p*cart[id])}</span></div>`).join("")||`<div class="empty">Cart khali chhe</div>`}
+  <div class="tot"><span>Total</span><span>${rs(cartTotal())}</span></div>
+  <button class="big" id="po"${ids.length?"":" disabled"}>Place order</button>
+  <button class="ghost" id="bk">← Menu par pachha</button></div></div>`;
+  app.onclick=e=>{const b=e.target.closest(".sheet .step button");if(!b)return;const id=b.dataset.p||b.dataset.m;
+    if(b.dataset.p)cart[id]++;else{cart[id]--;if(cart[id]<=0)delete cart[id]}
+    if(!Object.keys(cart).length){view="menu";app.onclick=null}renderCustomer(t)};
+  $("#bk").onclick=()=>{view="menu";app.onclick=null;renderCustomer(t)};
+  $("#po").onclick=()=>{
+    const items=Object.entries(cart).map(([id,qty])=>({name:byId[id].n,price:byId[id].p,qty}));
+    orders=load();const id=(orders.reduce((m,o)=>Math.max(m,o.id),100))+1;
+    orders.push({id,table:t,items,total:cartTotal(),status:"new",ts:Date.now()});save();
+    lastId=id;cart={};view="status";app.onclick=null;renderCustomer(t)};
+}
+const STEPS=[["new","Order received"],["preparing","Kitchen ma ban rahyu chhe"],["ready","Ready – aavi rahyu chhe"],["served","Served. Enjoy! 🍽️"]];
+function renderStatus(t){
+  orders=load();
+  const mine=orders.filter(o=>o.table===t).sort((a,b)=>b.ts-a.ts).slice(0,3);
+  app.innerHTML=`<div class="phone"><div class="sheet"><h2>Order status · Table ${t}</h2>
+  ${mine.length?mine.map(o=>{const k=STEPS.findIndex(s=>s[0]===o.status);return`<div style="margin-bottom:14px"><div class="row2" style="font-weight:800;font-size:14px"><span>Order #${o.id}</span><span>${rs(o.total)}</span></div>
+  <div style="color:var(--mu);font-size:12px;margin:4px 0 10px">${o.items.map(i=>i.qty+"× "+i.name).join(", ")}</div>
+  <div class="track">${STEPS.map((s,i)=>`<div class="st ${i<k?"done":i===k?"now":""}"><i>${i<=k?"✓":""}</i><span>${s[1]}</span></div>`).join("")}</div></div>`}).join(""):`<div class="empty">Koi order nathi</div>`}
+  <button class="big" id="mo">+ Aur order karo</button></div></div>`;
+  $("#mo").onclick=()=>{view="menu";renderCustomer(t)};
+}
+
+/* ---------- Kitchen ---------- */
+const NEXT={new:["preparing","Start preparing"],preparing:["ready","Mark ready"],ready:["served","Mark served"]};
+function mins(ts){return Math.max(0,Math.round((Date.now()-ts)/60000))}
+function renderKitchen(){
+  orders=load();
+  const col=(st,title,cls)=>{const L=orders.filter(o=>o.status===st).sort((a,b)=>a.ts-b.ts);
+    return`<div class="col"><h3><span>${title}</span><b>${L.length}</b></h3>${L.map(o=>`<div class="oc ${cls}"><div class="t"><span>Table ${o.table}</span><small>#${o.id} · ${mins(o.ts)} min</small></div>
+    <ul>${o.items.map(i=>`<li><b>${i.qty}×</b> ${i.name}</li>`).join("")}</ul><button class="go" data-o="${o.id}">${NEXT[st][1]} ›</button></div>`).join("")||`<div class="empty">Kai nathi</div>`}</div>`};
+  const served=orders.filter(o=>o.status==="served");
+  app.innerHTML=`<div class="kit"><div class="kh"><h2>🍳 Kitchen · ${RESTAURANT}</h2><div class="acts">
+  <button class="sm" id="demo">+ Demo order</button><button class="sm" id="clr">Clear served (${served.length})</button></div></div>
+  <div class="cols">${col("new","New","")}${col("preparing","Preparing","p")}${col("ready","Ready","r")}</div>
+  <p class="note" style="margin-top:12px">Total aaj na served orders: ${served.length} · ${rs(served.reduce((a,o)=>a+o.total,0))}</p></div>`;
+  app.onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;orders=load();const o=orders.find(x=>x.id==b.dataset.o);
+    if(o&&NEXT[o.status]){o.status=NEXT[o.status][0];save();renderKitchen()}};
+  $("#clr").onclick=()=>{orders=load().filter(o=>o.status!=="served");save();renderKitchen()};
+  $("#demo").onclick=()=>{orders=load();const a=MENU[Math.floor(Math.random()*MENU.length)],b=MENU[Math.floor(Math.random()*MENU.length)];
+    const items=a===b?[{name:a.n,price:a.p,qty:2}]:[{name:a.n,price:a.p,qty:1},{name:b.n,price:b.p,qty:1}];
+    const id=orders.reduce((m,o)=>Math.max(m,o.id),100)+1;
+    orders.push({id,table:1+Math.floor(Math.random()*TABLES),items,total:items.reduce((s,i)=>s+i.price*i.qty,0),status:"new",ts:Date.now()});save();renderKitchen()};
+}
+setInterval(()=>{if(route().p==="k")renderKitchen()},30000);
+
+/* ---------- Table QR ---------- */
+function renderQR(){
+  app.onclick=null;
+  app.innerHTML=`<div class="qrs"><div class="kh"><h2>🔳 Table QR codes</h2></div>
+  <p class="note" style="text-align:left;padding:0">Darek table mate ek QR. Print kari ne table par chipkavo. "Open" dabavi ne customer-view test karo.</p>
+  <div class="grid">${Array.from({length:TABLES},(_,i)=>`<div class="qc">${qrSvg(baseUrl()+"#table-"+(i+1))}<b>${RESTAURANT} · Table ${i+1}</b><small>Scan to order</small><br><a href="#table-${i+1}">Open →</a></div>`).join("")}</div></div>`;
+}
+app.onclick=null;
+render();
+</script>
+</body>
+</html>
