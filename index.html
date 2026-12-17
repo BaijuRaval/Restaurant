@@ -3,450 +3,355 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Red Fork – QR Table Ordering (Full Demo)</title>
-<meta name="claude:search" content="A complete demo of a QR-code restaurant system: guest scans a table QR and orders, chef cooks, waiter serves, counter sends the bill, guest pays, counter confirms, guest leaves a review. Includes a live 4-screen demo view for showing to restaurant owners.">
+<title>Restaurant QR System – Auto Demo</title>
+<meta name="claude:search" content="A fully automatic, hands-free fullscreen demo of a QR restaurant system: customer scans QR and orders, chef accepts and cooks, waiter serves, counter sends the bill, customer pays and leaves a review. One screen at a time with captions.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
 <style>
 :root{--bg:#0b0709;--card:#17121a;--card2:#201922;--red:#d7192d;--red2:#ff4a5c;--tx:#f6eff1;--mu:#b3a5ab;--ok:#2fbf71;--wa:#f2b134;--bl:#4aa3ff;--line:#2c2230}
 *{box-sizing:border-box;margin:0}
-body{background:radial-gradient(1200px 600px at 50% -10%,#3a0a12 0,var(--bg) 60%);color:var(--tx);font-family:Montserrat,system-ui,sans-serif;min-height:100vh;padding-bottom:40px}
-body.embed{padding-bottom:0;background:var(--bg)}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-.top{display:flex;gap:6px;justify-content:center;padding:14px 10px 6px;flex-wrap:wrap}
-.top button{padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12.5px;color:var(--mu)}
-.top button.on{background:var(--red);border-color:var(--red);color:#fff}
-.top button.rs{border-style:dashed}
-.note{text-align:center;color:var(--mu);font-size:11.5px;padding:2px 14px 10px}
-body.embed .top,body.embed .note,body.embed .how{display:none}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 50% -10%,#3a0a12 0,var(--bg) 60%);color:var(--tx);font-family:Montserrat,system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none}
+#land{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px}
+#land .k{font-size:14px;letter-spacing:3px;color:var(--red2);font-weight:800}
+#land h1{font-size:clamp(34px,7vw,76px);font-weight:800;line-height:1.05}
+#land p{color:var(--mu);font-size:clamp(14px,2vw,19px);max-width:620px}
+#play{margin-top:14px;background:var(--red);color:#fff;font-weight:800;font-size:22px;border-radius:999px;padding:18px 44px;box-shadow:0 12px 40px #d7192d66;cursor:pointer}
+#play:hover{background:var(--red2)}
+#land a{color:var(--mu);font-size:12.5px;margin-top:8px}
+#show{position:fixed;inset:0;background:var(--bg);display:none;pointer-events:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--s,1));background:radial-gradient(900px 500px at 50% -10%,#3a0a12 0,var(--bg) 65%);overflow:hidden}
+.bar{position:absolute;left:0;right:0;top:0;height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 34px}
+.brand{font-weight:800;font-size:22px;letter-spacing:1px}.brand small{display:block;font-size:11px;color:var(--mu);letter-spacing:2px;font-weight:700}
+.steps{display:flex;gap:8px}
+.steps span{font-size:12px;font-weight:800;color:var(--mu);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;transition:.4s}
+.steps span.done{color:var(--ok);border-color:#2fbf7155}
+.steps span.on{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.08)}
+.dev{position:absolute;left:50%;top:86px;transform:translateX(-50%);transition:opacity .35s}
+.dev.dphone{width:350px;height:490px}
+.dev.dwide{width:1060px;height:490px}
+.cap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#000a;border:1px solid var(--line);border-radius:20px;padding:14px 22px;max-width:1160px;min-width:520px}
+.role{font-weight:800;font-size:15px;border-radius:12px;padding:8px 14px;color:#fff;white-space:nowrap;transition:background .3s}
+#txt{font-size:21px;font-weight:700;line-height:1.35}
+.prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff14}.prog i{display:block;height:100%;width:0;background:var(--red2);transition:width .6s}
+#cur{position:absolute;font-size:44px;line-height:1;opacity:0;z-index:20;transition:left .7s ease,top .7s ease,opacity .3s;filter:drop-shadow(0 4px 6px #000a)}
+.rip{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff8;z-index:19;animation:rp .7s ease-out forwards}
+@keyframes rp{to{transform:scale(4.5);opacity:0}}
+.pressed{transform:scale(.93)!important;filter:brightness(1.3)}
 
 /* phone */
-.phone{max-width:430px;margin:8px auto;background:#120d14;border:1px solid var(--line);border-radius:28px;overflow:hidden;min-height:640px;position:relative;box-shadow:0 20px 60px #000a}
-body.embed .phone{margin:0;border-radius:0;border:0;box-shadow:none;max-width:none;min-height:100vh}
-.hd{background:linear-gradient(180deg,var(--red),#a30f20);padding:18px 16px 12px}
+.phone{background:#120d14;border:3px solid #3a2f3f;border-radius:34px;overflow:hidden;box-shadow:0 24px 70px #000c;position:relative}
+.hd{background:linear-gradient(180deg,var(--red),#a30f20);padding:16px 16px 12px}
 .hd .r1{display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:800;font-size:22px;letter-spacing:.5px}
+.logo{font-weight:800;font-size:20px;letter-spacing:.5px}
 .pill{background:#fff;color:var(--red);font-weight:800;font-size:12px;border-radius:999px;padding:5px 12px}
-.search{width:100%;margin-top:12px;padding:10px 14px;border-radius:12px;border:0;background:#fff;color:#222;font:500 13px Montserrat,sans-serif}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}
-.chip{white-space:nowrap;padding:7px 14px;border-radius:999px;background:var(--card2);font-size:12px;font-weight:700;color:var(--mu)}
+.chips{display:flex;gap:8px;padding:10px 12px 2px}
+.chip{white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--card2);font-size:11.5px;font-weight:700;color:var(--mu)}
 .chip.on{background:var(--red);color:#fff}
-.list{padding:8px 14px 110px;display:grid;gap:10px}
-.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
-.ph{width:68px;height:68px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:38px;flex:none}
-.item .b{flex:1;min-width:0}
-.item h3{font-size:14px;font-weight:800}
-.item p{font-size:11.5px;color:var(--mu);margin:2px 0 6px}
-.item .pr{font-weight:800;font-size:14px}
-.add{border:1.5px solid var(--red2);color:var(--red2);border-radius:10px;padding:6px 14px;font-weight:800;font-size:12px}
-.step{display:inline-flex;align-items:center;gap:2px;background:var(--red);border-radius:10px;overflow:hidden}
-.step button{width:30px;height:30px;font-weight:800;font-size:16px;color:#fff}
-.step span{min-width:22px;text-align:center;font-weight:800;font-size:13px}
-.row2{display:flex;justify-content:space-between;align-items:center}
-.cartbar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--red);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;font-weight:800;font-size:14px;box-shadow:0 8px 24px #d7192d55;color:#fff}
-.sheet{position:absolute;inset:0;background:#120d14;padding:16px 16px 20px;overflow:auto;display:flex;flex-direction:column}
-.sheet h2{font-size:18px;margin-bottom:12px}
-.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
-.tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding:14px 0}
-.sub{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mu);padding:6px 0 0;font-weight:600}
-.big{width:100%;background:var(--red);border-radius:14px;padding:14px;font-weight:800;font-size:15px;color:#fff}
-.big:disabled{opacity:.4;cursor:not-allowed}
+.list{padding:8px 12px;display:grid;gap:8px}
+.item{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;animation:slin .45s both}
+.item:nth-child(2){animation-delay:.08s}.item:nth-child(3){animation-delay:.16s}.item:nth-child(4){animation-delay:.24s}
+@keyframes slin{from{opacity:0;transform:translateX(30px)}}
+.ph{width:56px;height:56px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:32px;flex:none}
+.item .b{flex:1;min-width:0}.item h3{font-size:13px;font-weight:800}.item p{font-size:10.5px;color:var(--mu);margin:1px 0 4px}
+.item .pr{font-weight:800;font-size:13px}.row2{display:flex;justify-content:space-between;align-items:center}
+.add{border:1.5px solid var(--red2);color:var(--red2);border-radius:9px;padding:5px 12px;font-weight:800;font-size:11.5px}
+.stp{display:inline-flex;align-items:center;background:var(--red);border-radius:9px;overflow:hidden}
+.stp b{width:26px;height:26px;display:grid;place-items:center;font-size:15px}.stp span{min-width:20px;text-align:center;font-weight:800;font-size:12.5px}
+.cartbar{position:absolute;left:10px;right:10px;bottom:10px;background:var(--red);border-radius:14px;padding:13px 14px;display:flex;justify-content:space-between;font-weight:800;font-size:13px;box-shadow:0 8px 24px #d7192d55;animation:up .35s}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sheet{position:absolute;inset:0;background:#120d14;padding:16px;display:flex;flex-direction:column;animation:fade .4s}
+@keyframes fade{from{opacity:0}}
+.sheet h2{font-size:17px;margin-bottom:8px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700}
+.sub{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);padding:5px 0 0;font-weight:600}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding:10px 0}
+.big{width:100%;background:var(--red);border-radius:13px;padding:13px;font-weight:800;font-size:14px;color:#fff;margin-top:auto;text-align:center;display:block}
 .big.ok{background:var(--ok);color:#06210f}
-.ghost{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font-weight:700;font-size:13px;color:var(--mu);margin-top:10px}
-.scan{padding:28px 20px;text-align:center}
-.scan h2{font-size:20px}.scan p{color:var(--mu);font-size:12.5px;margin:6px 0 18px}
-.qrbox{background:#fff;border-radius:18px;padding:14px;display:inline-block;border:3px solid var(--red)}
-.qrbox svg{display:block;width:190px;height:190px}
-.qrbox.sm svg{width:150px;height:150px}
-.tsel{display:flex;gap:8px;justify-content:center;align-items:center;margin:16px 0;font-size:13px;color:var(--mu)}
-.tsel select{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:700 13px Montserrat,sans-serif}
-.track{display:grid;gap:0;margin:10px 0 18px}
-.st{display:flex;gap:12px;align-items:flex-start;padding-bottom:16px;position:relative;color:var(--mu);font-size:13px;font-weight:700}
-.st i{width:22px;height:22px;border-radius:50%;background:var(--card2);border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;z-index:1}
-.st:not(:last-child)::after{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
+.hero{text-align:center;padding:10px 0 4px}.hero .em{font-size:64px;display:inline-block;animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-10px) scale(1.06)}}
+.hero h3{font-size:17px;margin-top:6px}.hero p{font-size:11.5px;color:var(--mu);margin-top:3px}
+.track{margin:12px 4px 8px}
+.st{display:flex;gap:11px;align-items:flex-start;padding-bottom:13px;position:relative;color:var(--mu);font-size:12.5px;font-weight:700}
+.st i{width:20px;height:20px;border-radius:50%;background:var(--card2);border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;z-index:1}
+.st:not(:last-child)::after{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--line)}
 .st.done{color:var(--tx)}.st.done i{background:var(--ok);border-color:var(--ok);color:#06210f}
-.st.now i{background:var(--red);border-color:var(--red2)}
-.center{text-align:center;padding:30px 10px}
-.center .em{font-size:54px}
-.center h3{font-size:18px;margin:10px 0 6px}
-.center p{color:var(--mu);font-size:13px;line-height:1.5}
-.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.pays button{border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:800;font-size:12.5px;color:var(--mu)}
-.pays button.on{border-color:var(--red2);color:#fff;background:#d7192d33}
-.stars{display:flex;justify-content:center;gap:6px;margin:14px 0}
-.stars button{font-size:36px;color:#3b3040;line-height:1}
-.stars button.on{color:var(--wa)}
-.ta{width:100%;min-height:90px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;resize:vertical}
-.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--red2);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}
+.st.now{color:#fff}.st.now i{background:var(--red);border-color:var(--red2);animation:pu 1s infinite alternate}
+@keyframes pu{to{box-shadow:0 0 0 6px #ff4a5c44}}
+.cam{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2b3a33,#0b0f0d 75%);display:grid;place-items:center}
+.tent{background:#fff;color:#111;border-radius:14px;padding:12px;width:210px;text-align:center;box-shadow:0 14px 40px #000a;transform:rotate(-2deg)}
+.tent svg{width:100%;display:block}.tent b{display:block;font-size:13px;margin-top:6px}.tent small{font-size:10px;color:#555}
+.vf{position:absolute;left:50%;top:44%;width:240px;height:240px;margin:-120px 0 0 -120px;border:2px solid #fff6;border-radius:18px;transition:.4s}
+.vf::after{content:"";position:absolute;left:6px;right:6px;height:3px;background:var(--red2);box-shadow:0 0 16px var(--red2);animation:scan 1.1s ease-in-out infinite alternate}
+@keyframes scan{from{top:8px}to{top:228px}}
+.cam.lock .vf{border-color:var(--ok);box-shadow:0 0 0 4px #2fbf7155}.cam.lock .vf::after{display:none}
+.lk{position:absolute;bottom:60px;left:0;right:0;text-align:center;font-weight:800;font-size:14px;color:#fff;opacity:.9}
+.cam.lock .lk{color:var(--ok)}
+.cam .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.cam.lock .flash{animation:fl 1s .6s}
+@keyframes fl{40%{opacity:.9}}
+.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.pays div{border:1.5px solid var(--line);border-radius:11px;padding:9px 2px;text-align:center;font-weight:800;font-size:12px;color:var(--mu)}
+.pays div.on{border-color:var(--red2);color:#fff;background:#d7192d33}
+.qrb{background:#fff;border-radius:12px;padding:8px;width:128px;margin:0 auto 8px;animation:fade .4s}.qrb svg{display:block;width:100%}
+.stars{display:flex;justify-content:center;gap:5px;margin:8px 0}
+.stars span{font-size:36px;color:#3b3040;line-height:1;transition:.2s}.stars span.on{color:var(--wa);transform:scale(1.15)}
+.ta{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px;font-size:12.5px;min-height:70px;line-height:1.4}
+.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--red2);border-radius:50%;margin:8px auto;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
-/* staff screens */
-.kit{max-width:1180px;margin:10px auto;padding:0 12px}
-body.embed .kit{margin:0;padding:10px}
-.kh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.kh h2{font-size:19px}
-.kh small{display:block;color:var(--mu);font-size:11.5px;font-weight:600;margin-top:2px}
-.sm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.col{background:#120d14;border:1px solid var(--line);border-radius:18px;padding:12px;min-height:160px}
-.col h3{font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
-.col h3 b{background:var(--card2);border-radius:999px;padding:1px 9px}
-.oc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:12px;margin-bottom:10px}
-.oc.p{border-left-color:var(--wa)}.oc.r{border-left-color:var(--ok)}.oc.b{border-left-color:var(--bl)}
-.oc .t{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
-.oc .t small{color:var(--mu);font-weight:600;font-size:11px}
-.oc ul{list-style:none;padding:8px 0;font-size:13px;display:grid;gap:3px}
-.go{width:100%;border-radius:10px;padding:9px;font-weight:800;font-size:13px;background:var(--red);color:#fff}
-.oc.p .go{background:var(--wa);color:#2a1d00}.oc.r .go{background:var(--ok);color:#06210f}.oc.b .go{background:var(--bl);color:#04203d}
-.empty{color:var(--mu);font-size:12px;text-align:center;padding:22px 0}
-.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--card2);color:var(--mu)}
-.tag.w{background:#f2b13433;color:var(--wa)}.tag.g{background:#2fbf7133;color:var(--ok)}.tag.r{background:#d7192d44;color:var(--red2)}.tag.b{background:#4aa3ff33;color:var(--bl)}
-.rv{border-top:1px solid var(--line);padding:8px 0;font-size:12.5px}
-.rv .s{color:var(--wa);letter-spacing:2px}
-.qrs{max-width:1000px;margin:10px auto;padding:0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:12px}
-.qc{background:#fff;color:#111;border-radius:16px;padding:14px;text-align:center;border-bottom:6px solid var(--red)}
-.qc svg{width:100%;height:auto;display:block}
-.qc b{display:block;font-size:15px;margin-top:6px}.qc small{font-size:10.5px;color:#555}
-.qc a{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--red);text-decoration:none}
+/* wide screens */
+.wide{background:#120d14;border:3px solid #3a2f3f;border-radius:20px;overflow:hidden;box-shadow:0 24px 70px #000c;position:relative}
+.wh{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--card2);border-bottom:1px solid var(--line)}
+.wh b{font-size:17px}.wh span{font-size:12px;color:var(--ok);font-weight:800}
+.wb{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px;height:calc(100% - 52px)}
+.wb.two{grid-template-columns:repeat(2,1fr)}
+.kc{background:#0d090f;border:1px solid var(--line);border-radius:16px;padding:12px;overflow:hidden}
+.kc h3{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.kcard{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:12px;margin-bottom:10px}
+.kcard.p{border-left-color:var(--wa)}.kcard.r{border-left-color:var(--ok)}.kcard.b{border-left-color:var(--bl)}
+.pop{animation:pop .5s}
+@keyframes pop{from{transform:scale(.85);opacity:0}60%{transform:scale(1.04)}}
+.kcard .t{display:flex;justify-content:space-between;font-size:16px}.kcard .t small{color:var(--mu);font-size:11px}
+.kcard ul{list-style:none;padding:8px 0;font-size:14px;display:grid;gap:3px}
+.kgo{width:100%;border-radius:10px;padding:11px;font-weight:800;font-size:14px;background:var(--red);color:#fff;transition:.15s}
+.kcard.p .kgo{background:var(--wa);color:#2a1d00}.kcard.r .kgo{background:var(--ok);color:#06210f}.kcard.b .kgo{background:var(--bl);color:#04203d}
+.tg{display:inline-block;margin-top:2px;font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px;background:#2fbf7133;color:var(--ok)}
+.tg.w{background:#f2b13433;color:var(--wa)}.tg.r{background:#d7192d44;color:var(--red2)}.tg.b{background:#4aa3ff33;color:var(--bl)}
+.emp{color:var(--mu);font-size:12.5px;text-align:center;padding:30px 0}
+.toast{position:absolute;left:50%;top:-80px;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:800;font-size:16px;border-radius:14px;padding:13px 22px;box-shadow:0 14px 40px #000a;z-index:5;transition:top .45s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
+.toast.show{top:62px}
+.big-n{font-size:34px;font-weight:800;color:var(--ok)}
+.rv{border-top:1px solid var(--line);padding:9px 0;font-size:13px;animation:pop .5s}.rv .s{color:var(--wa);letter-spacing:2px}
 
-/* live demo */
-.flow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
-.flow span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:11.5px;font-weight:700;color:var(--mu)}
-.flow span b{color:var(--red2);margin-right:4px}
-.demo{max-width:1500px;margin:0 auto;padding:0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
-.fr{background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.fr h4{font-size:12.5px;padding:8px 12px;background:var(--card2);letter-spacing:.4px}
-.fr iframe{border:0;width:100%;height:700px;background:var(--bg)}
-.ctl{display:flex;gap:8px;justify-content:center;margin:0 0 10px}
-.ctl button{background:var(--red);color:#fff;border-radius:999px;padding:10px 20px;font-weight:800;font-size:13px}
-.ctl button.g{background:var(--card);border:1px solid var(--line);color:var(--mu)}
-.cap{max-width:1100px;margin:0 auto 12px;padding:0 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cap div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:700;line-height:1.45;min-height:64px}
-.cap div small{display:block;font-size:10.5px;letter-spacing:.7px;color:var(--mu);margin-bottom:3px}
-.cap .a{border-color:var(--red2)}.cap .e{border-color:var(--ok)}
-@media(max-width:700px){.cap{grid-template-columns:1fr}}
-.fr.act{border-color:var(--red2);box-shadow:0 0 0 3px #ff4a5c66}
-.fr.fx{border-color:var(--ok);box-shadow:0 0 0 3px #2fbf7155}
-.fr.act h4{background:var(--red)}.fr.fx h4{background:#1d6b43}
-.hl{outline:4px solid var(--wa)!important;outline-offset:3px;animation:pl .5s ease-in-out infinite alternate}
-@keyframes pl{to{outline-color:#fff}}
-.how{max-width:760px;margin:26px auto 0;padding:0 16px;color:var(--mu);font-size:12.5px;line-height:1.6}
-.how b{color:var(--tx)}
+/* end */
+#end{position:absolute;inset:0;background:radial-gradient(800px 500px at 50% 30%,#4a0d17,var(--bg));display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;z-index:30;pointer-events:auto}
+#end h2{font-size:46px;font-weight:800}#end p{color:var(--mu);font-size:19px;max-width:760px;line-height:1.5}
+#end .fl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+#end .fl span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px}
+#end button{background:var(--red);color:#fff;font-weight:800;font-size:18px;border-radius:999px;padding:14px 34px;cursor:pointer}
 </style>
 </head>
 <body>
-<nav class="top" id="nav">
-  <button data-go="demo">▶ Live Demo (4 screens)</button>
-  <button data-go="">1 · Customer</button>
-  <button data-go="chef">2 · Chef</button>
-  <button data-go="waiter">3 · Waiter</button>
-  <button data-go="counter">4 · Counter</button>
-  <button data-go="qr">Table QR</button>
-  <button class="rs" id="reset">↺ Reset demo</button>
-</nav>
-<p class="note">Demo: data aa browser ma j save thay chhe. Asli system ma badhu Firebase par real-time chalse, alag alag phone/screen par.</p>
+<div id="land">
+  <div class="k">AUTOMATIC DEMO</div>
+  <h1>Restaurant QR System</h1>
+  <p>Scan → Order → Cook → Serve → Bill → Pay → Review.<br>Badhu automatic. Fakt jovo — kai click karvanu nathi.</p>
+  <button id="play">▶ Play Demo</button>
+  <a href="app.html">Interactive version kholo →</a>
+</div>
 
-<main id="app"></main>
+<div id="show">
+  <div id="stage">
+    <div class="bar"><div class="brand">🍴 RED FORK<small>QR RESTAURANT SYSTEM</small></div><div class="steps" id="steps"></div></div>
+    <div class="dev dphone" id="dev"></div>
+    <div class="cap"><span class="role" id="role"></span><span id="txt"></span></div>
+    <div class="prog"><i id="pg"></i></div>
+    <div id="cur">👆</div>
+    <div id="end">
+      <h2>🍴 Red Fork · QR Restaurant System</h2>
+      <div class="fl"><span>📱 Scan</span><span>🛒 Order</span><span>👨‍🍳 Cook</span><span>🛎️ Serve</span><span>🧾 Bill</span><span>💳 Pay</span><span>⭐ Review</span></div>
+      <p>Badhu real-time. Customer, chef, waiter ane counter — badha alag alag screen par, ek j system ma. Paper menu nahi, bill ni rah nahi, galti nahi.</p>
+      <button id="again">↺ Pharithi jovo</button>
+    </div>
+  </div>
+</div>
 
-<section class="how">
-  <b>Asli restaurant ma kevi rite chalse:</b> darek table par alag QR → customer scan kare → order Firebase ma jay → chef na screen par turant dekhay → chef ready kare to waiter ne dekhay → waiter serve kare → counter bill moke → customer phone par pay kare → counter confirm kare → customer review aape. Badha screen real-time sync ma rahe.
-</section>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-const RESTAURANT="Red Fork", KEY="rf_demo_v2", TABLES=8, GST=0.05;
-const EMBED=/[?&]embed=1/.test(location.search);
-if(EMBED)document.body.classList.add("embed");
-const CATS=["Starters","Main Course","Pizza","Drinks"];
-const MENU=[
- {id:"pt",c:"Starters",n:"Paneer Tikka",d:"Smoky tandoori cubes",p:249,e:"🍢"},
- {id:"sr",c:"Starters",n:"Veg Spring Roll",d:"Crispy, with sweet chilli",p:179,e:"🥟"},
- {id:"fr",c:"Starters",n:"Masala Fries",d:"Peri peri dust",p:129,e:"🍟"},
- {id:"bc",c:"Main Course",n:"Butter Chicken",d:"Creamy tomato gravy",p:349,e:"🍛"},
- {id:"db",c:"Main Course",n:"Dum Biryani",d:"Slow-cooked, aromatic",p:329,e:"🍚"},
- {id:"dm",c:"Main Course",n:"Dal Makhani",d:"Overnight black lentils",p:269,e:"🥘"},
- {id:"cb",c:"Main Course",n:"Classic Burger",d:"Double patty, cheese",p:219,e:"🍔"},
- {id:"mp",c:"Pizza",n:"Margherita Pizza",d:"Wood-fired, cheesy",p:299,e:"🍕"},
- {id:"fp",c:"Pizza",n:"Farmhouse Pizza",d:"Veggies, olives, corn",p:349,e:"🍕"},
- {id:"rm",c:"Drinks",n:"Red Mojito",d:"Fresh & fizzy",p:149,e:"🍹"},
- {id:"cc",c:"Drinks",n:"Cold Coffee",d:"Thick and chilled",p:129,e:"🥤"},
- {id:"ch",c:"Drinks",n:"Masala Chai",d:"Kulhad, ginger-cardamom",p:59,e:"☕"}
-];
-const byId=Object.fromEntries(MENU.map(m=>[m.id,m]));
-const $=s=>document.querySelector(s), app=$("#app");
+const $=(s,r=document)=>r.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const land=$("#land"),show=$("#show"),stage=$("#stage"),dev=$("#dev"),cur=$("#cur");
+let SC=1,run=0;
+function fit(){SC=Math.min(innerWidth/1280,innerHeight/720);stage.style.setProperty("--s",SC)}
+addEventListener("resize",fit);fit();
+
+const MENU={pt:{n:"Paneer Tikka",d:"Smoky tandoori cubes",p:249,e:"🍢",c:"Starters"},sr:{n:"Veg Spring Roll",d:"Crispy, sweet chilli",p:179,e:"🥟",c:"Starters"},fr:{n:"Masala Fries",d:"Peri peri dust",p:129,e:"🍟",c:"Starters"},
+ bc:{n:"Butter Chicken",d:"Creamy tomato gravy",p:349,e:"🍛",c:"Main Course"},db:{n:"Dum Biryani",d:"Slow-cooked, aromatic",p:329,e:"🍚",c:"Main Course"},dm:{n:"Dal Makhani",d:"Overnight lentils",p:269,e:"🥘",c:"Main Course"},
+ rm:{n:"Red Mojito",d:"Fresh & fizzy",p:149,e:"🍹",c:"Drinks"},cc:{n:"Cold Coffee",d:"Thick and chilled",p:129,e:"🥤",c:"Drinks"},ch:{n:"Masala Chai",d:"Kulhad, ginger-cardamom",p:59,e:"☕",c:"Drinks"}};
+const CATS=["Starters","Main Course","Drinks"];
+const ORDER=[["pt",1],["bc",2],["ch",1]];
+const SUB=ORDER.reduce((s,[k,q])=>s+MENU[k].p*q,0),TAX=Math.round(SUB*.05),TOTAL=SUB+TAX;
 const rs=n=>"Rs "+n;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STAGES=["Order placed","Chef is cooking","Food is ready","Waiter is bringing","Served — enjoy!"];
+const HERO=[["📝","Order mokalyo!","Kitchen ne turant mali gayo"],["👨‍🍳","Chef cooking kare chhe","Tamaro order taiyar thai rahyo chhe"],["🍛","Food ready chhe!","Waiter ne handover thai rahyu chhe"],["🛎️","Waiter lai aave chhe","Bas thodi var ma tamara table par"],["😋","Served. Enjoy!","Jamya pachhi bill mangvo"]];
+const STEPS=["1 Scan & Order","2 Chef cooks","3 Waiter serves","4 Bill","5 Pay","6 Review"];
+const ROLE={c:["📱 CUSTOMER","#d7192d"],k:["👨‍🍳 CHEF","#c98a0f"],w:["🛎️ WAITER","#2f7fd1"],b:["💳 COUNTER","#1f9457"]};
 
-/* ---- storage (localStorage, with fallback shared through the top window) ---- */
-const store=(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return localStorage}catch(e){}
-  try{const T=window.top;T.__rf=T.__rf||{};return{getItem:k=>T.__rf[k]||null,setItem:(k,v)=>{T.__rf[k]=v},removeItem:k=>{delete T.__rf[k]}}}
-  catch(e){const m={};return{getItem:k=>m[k]||null,setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}}})();
-const blank=()=>({orders:[],bills:[],reviews:[],req:{},seq:100});
-let S=load(), lastRaw=store.getItem(KEY);
-function load(){try{const v=JSON.parse(store.getItem(KEY)||"null");if(v&&Array.isArray(v.orders))return Object.assign(blank(),v)}catch(e){}return blank()}
-function save(){const s=JSON.stringify(S);try{store.setItem(KEY,s)}catch(e){}lastRaw=s}
-function tx(fn){S=load();fn();save()}
-function nid(){S.seq=(S.seq||100)+1;return S.seq}
-setInterval(()=>{const raw=store.getItem(KEY);if(raw!==lastRaw){lastRaw=raw;S=load();refresh()}},1000);
-setInterval(()=>{const p=route().p;if(p==="k"||p==="w"||p==="b")render()},30000);
+/* ---------- helpers ---------- */
+let ac=null;
+function beep(f=880,d=.18,n=2){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*(d+.08);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}}catch(e){}}
+function say(r,t){const x=$("#role");x.textContent=ROLE[r][0];x.style.background=ROLE[r][1];const e=$("#txt");e.style.opacity=0;setTimeout(()=>{e.textContent=t;e.style.opacity=1},150)}
+$("#txt").style.transition="opacity .3s";
+function setStep(i){$("#steps").innerHTML=STEPS.map((s,k)=>`<span class="${k<i?"done":k===i?"on":""}">${s}</span>`).join("")}
+let scn=0;const TOTALSCENES=15;
+function prog(){$("#pg").style.width=Math.min(100,++scn/TOTALSCENES*100)+"%"}
+async function screen(kind,html){cur.style.opacity=0;dev.style.opacity=0;await sleep(350);dev.className="dev d"+kind;dev.innerHTML=html;dev.style.opacity=1;await sleep(450)}
+async function tap(t){const el=typeof t==="string"?$(t):t;const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const x=(r.left+r.width/2-s.left)/SC,y=(r.top+r.height/2-s.top)/SC;
+  cur.style.opacity=1;cur.style.left=(x-14)+"px";cur.style.top=(y-6)+"px";await sleep(800);
+  const rp=document.createElement("div");rp.className="rip";rp.style.left=x+"px";rp.style.top=y+"px";stage.appendChild(rp);setTimeout(()=>rp.remove(),700);
+  el.classList.add("pressed");await sleep(280);el.classList.remove("pressed");await sleep(120)}
+function toast(h){const t=$(".toast");t.innerHTML=h;t.classList.add("show");beep(988,.14,2);setTimeout(()=>t.classList.remove("show"),3000)}
+function fakeQR(n=25,seed=7){let s=seed;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;let r="";
+  const fin=(x,y)=>{for(const[fx,fy]of[[0,0],[n-7,0],[0,n-7]])if(x>=fx&&x<fx+7&&y>=fy&&y<fy+7){const a=x-fx,b=y-fy;return(a==0||a==6||b==0||b==6||(a>=2&&a<=4&&b>=2&&b<=4))?1:0}return-1};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=fin(x,y);if(v===-1)v=rnd()>.5?1:0;if(v)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+  return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" fill="#111">${r}</svg>`}
+const items=()=>ORDER.map(([k,q])=>`<li><b>${q}×</b> ${MENU[k].n}</li>`).join("");
 
-let cart={}, cat=CATS[0], q="", view="menu", stars=0;
+/* ---------- customer phone pieces ---------- */
+function menuHTML(cat,cart){
+  const list=Object.entries(MENU).filter(([k,m])=>m.c===cat).map(([k,m])=>`<div class="item"><div class="ph">${m.e}</div><div class="b"><h3>${m.n}</h3><p>${m.d}</p><div class="row2"><span class="pr">${rs(m.p)}</span>${cart[k]?`<div class="stp"><b>−</b><span>${cart[k]}</span><b data-p="${k}">+</b></div>`:`<button class="add" data-p="${k}">ADD +</button>`}</div></div></div>`).join("");
+  const n=Object.values(cart).reduce((a,b)=>a+b,0),tot=Object.entries(cart).reduce((s,[k,q])=>s+MENU[k].p*q,0);
+  return`<div class="hd"><div class="r1"><div class="logo">RED FORK</div><div class="pill">Table 05</div></div></div>
+  <div class="chips">${CATS.map(c=>`<span class="chip${c===cat?" on":""}" data-c="${c}">${c}</span>`).join("")}</div><div class="list">${list}</div>
+  ${n?`<div class="cartbar" id="vc"><span>${n} items | ${rs(tot)}</span><span>View Cart ›</span></div>`:""}`}
+function cartHTML(){return`<div class="sheet"><h2>Your order · Table 5</h2>${ORDER.map(([k,q])=>`<div class="line"><span>${MENU[k].n}<br><small style="color:var(--mu)">${rs(MENU[k].p)} each</small></span><span>${q} ×</span><span>${rs(MENU[k].p*q)}</span></div>`).join("")}
+  <div class="tot"><span>Total</span><span>${rs(SUB)}</span></div><div class="big" id="po">Place order</div></div>`}
+function trackHTML(i,extra=""){const[h,t,p]=HERO[i];
+  return`<div class="sheet"><h2>Order status · Table 5</h2><div class="hero"><div class="em">${h}</div><h3>${t}</h3><p>${p}</p></div>
+  <div class="track">${STAGES.map((s,k)=>`<div class="st ${k<i?"done":k===i?"now":""}"><i>${k<=i?"✓":""}</i><span>${s}</span></div>`).join("")}</div>${extra}</div>`}
 
-function baseUrl(){return location.href.split("#")[0].split("?")[0]}
-function route(){const h=location.hash.slice(1);const m=/^table-(\d{1,2})$/.exec(h);
-  const map={chef:"k",waiter:"w",counter:"b",qr:"q",demo:"d"};
-  if(map[h])return{p:map[h]};
-  if(m&&+m[1]>=1&&+m[1]<=TABLES)return{p:"c",t:+m[1]};return{p:"c",t:0}}
-function qrSvg(text){try{const x=qrcode(0,"M");x.addData(text);x.make();return x.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return`<div style="padding:60px 0;color:#555;font-size:12px">QR (internet joie)</div>`}}
-function mins(ts){return Math.max(0,Math.round((Date.now()-ts)/60000))}
-function sumItems(orders){const m={};orders.forEach(o=>o.items.forEach(i=>{m[i.name]=m[i.name]||{name:i.name,price:i.price,qty:0};m[i.name].qty+=i.qty}));return Object.values(m)}
+/* ---------- state for staff screens ---------- */
+const ST={k:"none",w:"none",bill:"none",col:0,review:null,min:0};
+function kitchenHTML(){
+  const card=(cls,btn,tag)=>`<div class="kcard ${cls} pop"><div class="t"><b>Table 5</b><small>#101 · ${ST.min} min</small></div><ul>${items()}</ul>${btn?`<button class="kgo" id="act">${btn}</button>`:""}${tag?`<span class="tg">${tag}</span>`:""}</div>`;
+  const col=(h,c)=>`<div class="kc"><h3>${h}</h3>${c||`<div class="emp">Kai nathi</div>`}</div>`;
+  return`<div class="wh"><b>👨‍🍳 KITCHEN DISPLAY · Red Fork</b><span>● LIVE</span></div><div class="wb">
+  ${col("New orders",ST.k==="new"?card("","✔ Accept & start cooking"):"")}
+  ${col("Cooking",ST.k==="cooking"?card("p","✅ Mark ready"):"")}
+  ${col("Ready / Handed over",ST.k==="ready"?card("r","🛎️ Hand over to waiter"):ST.k2?card("r","","✔ Handed to waiter"):"")}</div><div class="toast"></div>`}
+function waiterHTML(){
+  const card=(btn,tag)=>`<div class="kcard b pop"><div class="t"><b>Table 5</b><small>#101</small></div><ul>${items()}</ul>${btn?`<button class="kgo" id="act">${btn}</button>`:""}${tag?`<span class="tg">${tag}</span>`:""}</div>`;
+  const col=(h,c)=>`<div class="kc"><h3>${h}</h3>${c||`<div class="emp">Kai nathi</div>`}</div>`;
+  return`<div class="wh"><b>🛎️ WAITER APP · Red Fork</b><span>● LIVE</span></div><div class="wb two">
+  ${col("Ready for pickup",ST.w==="pickup"?card("🍽️ Serve to Table 5"):"")}${col("Served",ST.w==="served"?card("","","✔ Served to Table 5"):"")}</div><div class="toast"></div>`}
+function counterHTML(){
+  const tb=ST.bill==="done"?"":`<div class="kcard ${ST.bill==="none"?"":"b"} pop"><div class="t"><b>Table 5</b><small>${rs(SUB)} + GST</small></div><ul>${items()}</ul>
+   ${ST.bill==="none"?`<span class="tg">✔ Badhu served</span>`:""}
+   ${ST.bill==="requested"?`<span class="tg r">🧾 Bill requested</span><br><br><button class="kgo" id="act">Send bill to customer</button>`:""}
+   ${ST.bill==="sent"?`<span class="tg w">Bill sent · customer pay kare chhe…</span>`:""}
+   ${ST.bill==="paid"?`<span class="tg b">Payment aavyu · niche confirm karo</span>`:""}</div>`;
+  const pay=ST.bill==="paid"?`<div class="kcard r pop"><div class="t"><b>Table 5 · ${rs(TOTAL)}</b><small>UPI</small></div><p style="margin:8px 0;color:var(--mu);font-size:13px">Customer e UPI thi payment kariyu</p><button class="kgo" id="act">✔ Confirm payment received</button></div>`:ST.bill==="done"?`<div class="kcard r pop"><div class="t"><b>Table 5 · ${rs(TOTAL)}</b><small>UPI</small></div><span class="tg">✔ Payment confirmed</span></div>`:"";
+  const rv=ST.review?`<div class="rv"><span class="s">${"★".repeat(ST.review.s)}</span> <small style="color:var(--mu)">Table 5</small><div>${ST.review.t}</div></div>`:"";
+  const col=(h,c)=>`<div class="kc"><h3>${h}</h3>${c||`<div class="emp">Kai nathi</div>`}</div>`;
+  return`<div class="wh"><b>💳 COUNTER · Red Fork</b><span>● LIVE</span></div><div class="wb">
+  ${col("Tables",tb)}${col("Payments",pay)}
+  <div class="kc"><h3>Aaj nu collection</h3><div class="big-n">${rs(ST.col)}</div><h3 style="margin-top:16px">⭐ Customer reviews</h3>${rv||`<div class="emp">Haju review nathi</div>`}</div></div><div class="toast"></div>`}
 
-function render(){
-  S=load();app.onclick=null;const r=route(),h=location.hash.slice(1);
-  document.querySelectorAll("#nav [data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===h||(b.dataset.go===""&&r.p==="c")));
-  ({d:renderDemo,k:renderChef,w:renderWaiter,b:renderCounter,q:renderQR})[r.p]?.();
-  if(r.p==="c")r.t?renderCustomer(r.t):renderScan();
-}
-function refresh(){const r=route();
-  if(r.p==="k"||r.p==="w"||r.p==="b")render();
-  else if(r.p==="c"&&r.t&&(view==="status"||view==="thanks"||custBill(r.t)))renderCustomer(r.t)}
-document.querySelectorAll("#nav [data-go]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;render()});
-$("#reset").onclick=()=>{store.removeItem(KEY);S=blank();lastRaw=null;cart={};view="menu";render()};
-window.addEventListener("hashchange",()=>{view="menu";render()});
+/* ---------- the story ---------- */
+async function play(){
+  const my=++run;scn=0;$("#pg").style.width="0";$("#end").style.display="none";
+  Object.assign(ST,{k:"none",k2:false,w:"none",bill:"none",col:0,review:null,min:0});
+  const ok=()=>my===run;
 
-/* ================= LIVE DEMO (4 screens together) ================= */
-function renderDemo(){
-  playTok++;
-  app.innerHTML=`<div class="ctl"><button id="ap">▶ Auto Play (badhu automatic)</button><button class="g" id="as">■ Stop</button></div>
-  <div class="cap"><div class="a"><small>👉 ACTION</small><span id="ca">Auto Play dabavo — badhu automatic thase.</span></div><div class="e"><small>⚡ EFFECT (biji screen par)</small><span id="ce">Ek screen ni action thi biji screen ma su badlay e ahi dekhase.</span></div></div>
-  <div class="demo">
-   <div class="fr" id="f-c"><h4>📱 CUSTOMER (Table 5)</h4><iframe src="?embed=1#table-5" title="Customer"></iframe></div>
-   <div class="fr" id="f-k"><h4>👨‍🍳 CHEF (Kitchen)</h4><iframe src="?embed=1#chef" title="Chef"></iframe></div>
-   <div class="fr" id="f-w"><h4>🛎️ WAITER</h4><iframe src="?embed=1#waiter" title="Waiter"></iframe></div>
-   <div class="fr" id="f-b"><h4>💳 COUNTER</h4><iframe src="?embed=1#counter" title="Counter"></iframe></div>
-  </div>`;
-  $("#ap").onclick=autoPlay;$("#as").onclick=()=>{playTok++;setCap("Stop kariyu.","Pharithi Auto Play dabavo.",[],[])};
-}
-let playTok=0;
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const FR={c:"#f-c",k:"#f-k",w:"#f-w",b:"#f-b"};
-function setCap(a,e,act,fx){$("#ca").textContent=a;$("#ce").textContent=e;
-  Object.keys(FR).forEach(k=>{$(FR[k]).classList.toggle("act",act.includes(k));$(FR[k]).classList.toggle("fx",fx.includes(k))})}
-function send(f,msg){const w=$(FR[f]+" iframe").contentWindow;w.postMessage(Object.assign({rf:1},msg),"*")}
-const AUTO=[
- {f:"c",acts:['.chip[data-c="Starters"]','button[data-p="pt"]','.chip[data-c="Main Course"]','button[data-p="bc"]','.chip[data-c="Drinks"]','button[data-p="ch"]','#vc','#po'],
-  a:"Customer QR scan kari ne 3 dish select kare ane Place order dabave.",e:"CHEF na screen par navo order turant aavi gayo. Customer ne 'Order mokalyo' status dekhay.",fx:["k"]},
- {f:"k",acts:['[data-to="preparing"]'],a:"Chef 'Start cooking' dabave.",e:"CUSTOMER ne status badlay: 'Chef cook kare chhe 👨‍🍳'. Waiter ne 'Cooking' column ma dekhay.",fx:["c","w"]},
- {f:"k",acts:['[data-to="ready"]'],a:"Chef dish ready kari ne 'Mark ready' dabave.",e:"WAITER na screen par 'Ready · lai jao' ma aavi gayu. Customer ne 'Ready – waiter lai aave chhe'.",fx:["w","c"]},
- {f:"w",acts:['[data-to="served"]'],a:"Waiter dish table par pahonchadi ne 'Served to table' dabave.",e:"CUSTOMER ne 'Served. Enjoy! 🍽️'. COUNTER par table 'Badhu served' thay jay, bill moki shakay.",fx:["c","b"]},
- {f:"c",acts:['#rb'],a:"Customer jamya pachhi 'Bill mago' dabave.",e:"COUNTER par 'Bill requested' no tag aave.",fx:["b"]},
- {f:"b",acts:['[data-send]'],a:"Counter 'Send bill to customer' dabave.",e:"CUSTOMER ni screen par bill (GST sathe) ane pay karvano option aavi gayo.",fx:["c"]},
- {f:"c",acts:['#pay'],a:"Customer UPI thi 'Pay' dabave.",e:"COUNTER par 'UPI thi paid' dekhay ane Confirm button aave.",fx:["b"]},
- {f:"b",acts:['[data-conf]'],a:"Counter payment check kari ne 'Confirm' dabave.",e:"CUSTOMER ni screen par review (⭐) aave. Counter ma collection vadhi gayu.",fx:["c","b"]},
- {f:"c",acts:['#st button[data-n="5"]',{sel:'#rt',text:"Khub saru khana ane fast service!"},'#sb'],a:"Customer 5 ⭐ ane comment aapi ne Review moke.",e:"COUNTER na Reviews column ma review turant dekhay. Owner ne feedback maline!",fx:["b"]}
-];
-async function autoPlay(){
-  const tok=++playTok;
-  store.removeItem(KEY);S=blank();lastRaw=null;
-  Object.keys(FR).forEach(k=>send(k,{type:"reset"}));
-  setCap("Demo chalu thay chhe…","",[],[]);await sleep(1500);
-  for(const s of AUTO){
-    if(tok!==playTok)return;
-    setCap("👉 "+s.a,"⚡ "+s.e,[s.f],s.fx);
-    await sleep(1800);
-    for(const a of s.acts){if(tok!==playTok)return;send(s.f,typeof a==="string"?{type:"click",sel:a}:Object.assign({type:"click"},a));await sleep(1500)}
-    await sleep(3500);
-  }
-  if(tok===playTok)setCap("✅ Demo pura! Order thi review sudhi badhu automatic.","Counter na Reviews ane collection jovo. Real ma aa badhu Firebase thi alag alag device par chalse.",[],["b"]);
-}
-/* commands from the Live Demo page (auto play) */
-window.addEventListener("message",e=>{const d=e.data;if(!d||d.rf!==1)return;
-  if(d.type==="reset"){cart={};view="menu";cat=CATS[0];q="";S=load();render();return}
-  if(d.type==="click")tryClick(d.sel,d.text,0)});
-function tryClick(sel,text,n){const el=document.querySelector(sel);
-  if(!el){if(n<30)setTimeout(()=>tryClick(sel,text,n+1),200);return}
-  el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("hl");
-  setTimeout(()=>{const x=document.querySelector(sel)||el;x.classList.remove("hl");if(text!==undefined)x.value=text;else x.click()},800)}
+  /* 1 scan */
+  setStep(0);say("c","Customer table par lagelo QR mobile camera thi scan kare chhe.");
+  await screen("phone",`<div class="phone" style="height:100%"><div class="cam"><div class="tent"><div style="font-weight:800;font-size:11px;color:#d7192d;letter-spacing:1px">RED FORK</div>${fakeQR()}<b>TABLE 5</b><small>Scan to order</small></div><div class="vf"></div><div class="lk">Scanning…</div><div class="flash"></div></div></div>`);
+  await sleep(2600);if(!ok())return;
+  $(".cam").classList.add("lock");$(".lk").textContent="✓ Table 5 mali gayu!";say("c","QR scan thayo — menu seedhu mobile ma khulyu. App download karvani jarur nathi.");beep(1200,.12,1);
+  await sleep(2200);prog();
 
-/* ================= CUSTOMER ================= */
-function renderScan(){
-  app.innerHTML=`<div class="phone"><div class="hd"><div class="r1"><div class="logo">${RESTAURANT.toUpperCase()}</div></div></div>
-  <div class="scan"><h2>Scan to order</h2><p>Table par lagelo QR scan karo. Menu seedho tamara mobile ma khulse.</p>
-  <div class="qrbox" id="sq"></div>
-  <div class="tsel">Table <select id="ts">${Array.from({length:TABLES},(_,i)=>`<option value="${i+1}"${i==4?" selected":""}>${i+1}</option>`).join("")}</select></div>
-  <button class="big" id="sc">📷 Scan karo (demo)</button>
-  <p style="margin-top:14px">Asli ma phone camera QR scan kare ane link khule.</p></div></div>`;
-  const draw=()=>{$("#sq").innerHTML=qrSvg(baseUrl()+"#table-"+$("#ts").value)};
-  draw();$("#ts").onchange=draw;$("#sc").onclick=()=>{location.hash="table-"+$("#ts").value};
-}
-function cartCount(){return Object.values(cart).reduce((a,b)=>a+b,0)}
-function cartTotal(){return Object.entries(cart).reduce((a,[k,v])=>a+byId[k].p*v,0)}
-function ctrl(id){const n=cart[id]||0;return n?`<div class="step"><button data-m="${id}" aria-label="less">−</button><span>${n}</span><button data-p="${id}" aria-label="more">+</button></div>`:`<button class="add" data-p="${id}">ADD +</button>`}
-function curOrders(t){return S.orders.filter(o=>o.table===t&&!o.billId)}
-function custBill(t){return [...S.bills].reverse().find(b=>b.table===t&&!b.reviewed)}
+  /* 2 menu + order */
+  let cart={},cat="Starters";
+  await screen("phone",`<div class="phone" style="height:100%"><div id="ph"></div></div>`);
+  const paint=()=>{$("#ph").innerHTML=menuHTML(cat,cart)};paint();
+  say("c","Menu aavyu. Customer potani pasand ni dish select kare chhe.");await sleep(1500);
+  await tap('[data-p="pt"]');cart.pt=1;paint();
+  await tap('.chip[data-c="Main Course"]');cat="Main Course";paint();await sleep(600);
+  await tap('[data-p="bc"]');cart.bc=1;paint();await tap('[data-p="bc"]');cart.bc=2;paint();
+  await tap('.chip[data-c="Drinks"]');cat="Drinks";paint();await sleep(500);
+  await tap('[data-p="ch"]');cart.ch=1;paint();await sleep(600);
+  if(!ok())return;say("c","Cart ma 3 dish. Customer 'View Cart' dabave chhe.");
+  await tap("#vc");$("#ph").innerHTML=cartHTML();await sleep(1400);
+  say("c","'Place order' dabavtaj order kitchen ma jashe.");await tap("#po");prog();
+  $("#ph").innerHTML=trackHTML(0);await sleep(2600);if(!ok())return;
 
-function renderCustomer(t){
-  S=load();
-  const b=custBill(t);if(b)return renderBill(t,b);
-  if(view==="thanks")return renderThanks(t);
-  if(view==="status")return renderStatus(t);
-  if(view==="cart")return renderCart(t);
-  const mine=curOrders(t).length;
-  app.innerHTML=`<div class="phone"><div class="hd"><div class="r1"><div class="logo">${RESTAURANT.toUpperCase()}</div><div class="pill">Table ${String(t).padStart(2,"0")}</div></div>
-  <input class="search" id="sr" placeholder="Search dishes…" value="${esc(q)}"></div>
-  <div class="chips" id="ch">${CATS.map(c=>`<button class="chip${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("")}${mine?`<button class="chip" data-st="1">🧾 My orders (${mine})</button>`:""}</div>
-  <div class="list" id="ls"></div><div id="cb"></div></div>`;
-  $("#sr").oninput=e=>{q=e.target.value;drawList()};
-  $("#ch").onclick=e=>{const x=e.target.closest("button");if(!x)return;
-    if(x.dataset.st){view="status";return renderCustomer(t)} cat=x.dataset.c;q="";$("#sr").value="";
-    document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.c===cat));drawList()};
-  $("#ls").onclick=e=>{const x=e.target.closest("button");if(!x)return;const id=x.dataset.p||x.dataset.m;
-    if(x.dataset.p)cart[id]=(cart[id]||0)+1;else{cart[id]--;if(cart[id]<=0)delete cart[id]}drawList()};
-  drawList();
-}
-function drawList(){
-  const s=q.trim().toLowerCase();
-  const items=MENU.filter(m=>s?m.n.toLowerCase().includes(s):m.c===cat);
-  $("#ls").innerHTML=items.length?items.map(m=>`<div class="item"><div class="ph">${m.e}</div><div class="b"><h3>${m.n}</h3><p>${m.d}</p><div class="row2"><span class="pr">${rs(m.p)}</span>${ctrl(m.id)}</div></div></div>`).join(""):`<div class="empty">Kai maliyu nahi</div>`;
-  const n=cartCount();
-  $("#cb").innerHTML=n?`<button class="cartbar" id="vc"><span>${n} item${n>1?"s":""} | ${rs(cartTotal())}</span><span>View Cart ›</span></button>`:"";
-  if(n)$("#vc").onclick=()=>{view="cart";renderCustomer(route().t)};
-}
-function renderCart(t){
-  const ids=Object.keys(cart);
-  app.innerHTML=`<div class="phone"><div class="sheet"><h2>Your order · Table ${t}</h2>
-  ${ids.map(id=>`<div class="line"><span>${byId[id].n}<br><small style="color:var(--mu)">${rs(byId[id].p)} each</small></span><div class="step"><button data-m="${id}">−</button><span>${cart[id]}</span><button data-p="${id}">+</button></div><span>${rs(byId[id].p*cart[id])}</span></div>`).join("")||`<div class="empty">Cart khali chhe</div>`}
-  <div class="tot"><span>Total</span><span>${rs(cartTotal())}</span></div>
-  <button class="big" id="po"${ids.length?"":" disabled"}>Place order</button>
-  <button class="ghost" id="bk">← Menu par pachha</button></div></div>`;
-  app.onclick=e=>{const x=e.target.closest(".sheet .step button");if(!x)return;const id=x.dataset.p||x.dataset.m;
-    if(x.dataset.p)cart[id]++;else{cart[id]--;if(cart[id]<=0)delete cart[id]}
-    if(!Object.keys(cart).length){view="menu";app.onclick=null}renderCustomer(t)};
-  $("#bk").onclick=()=>{view="menu";app.onclick=null;renderCustomer(t)};
-  $("#po").onclick=()=>{
-    const items=Object.entries(cart).map(([id,qty])=>({name:byId[id].n,price:byId[id].p,qty}));
-    tx(()=>{S.orders.push({id:nid(),table:t,items,total:cartTotal(),status:"new",ts:Date.now()})});
-    cart={};view="status";app.onclick=null;renderCustomer(t)};
-}
-const STEPS=[["new","Order mokalyo ✓"],["preparing","Chef cook kare chhe 👨‍🍳"],["ready","Ready – waiter lai aave chhe 🛎️"],["served","Served. Enjoy! 🍽️"]];
-function renderStatus(t){
-  const mine=curOrders(t).sort((a,b)=>b.ts-a.ts);
-  const allServed=mine.length&&mine.every(o=>o.status==="served");
-  const asked=S.req[t];
-  app.innerHTML=`<div class="phone"><div class="sheet"><h2>Order status · Table ${t}</h2>
-  ${mine.length?mine.map(o=>{const k=STEPS.findIndex(s=>s[0]===o.status);return`<div style="margin-bottom:14px"><div class="row2" style="font-weight:800;font-size:14px"><span>Order #${o.id}</span><span>${rs(o.total)}</span></div>
-  <div style="color:var(--mu);font-size:12px;margin:4px 0 10px">${o.items.map(i=>i.qty+"× "+i.name).join(", ")}</div>
-  <div class="track">${STEPS.map((s,i)=>`<div class="st ${i<k?"done":i===k?"now":""}"><i>${i<=k?"✓":""}</i><span>${s[1]}</span></div>`).join("")}</div></div>`}).join(""):`<div class="empty">Koi order nathi</div>`}
-  <button class="ghost" id="mo" style="margin-top:0">+ Aur order karo</button>
-  ${mine.length?(asked?`<p class="note" style="margin-top:14px">✅ Bill request counter ne mokli didhi. Bill thodi var ma aavse…</p>`:`<button class="big" id="rb" style="margin-top:10px">🧾 Bill mago</button>${allServed?"":`<p class="note" style="margin-top:8px">Badhi dish serve thay pachhi counter bill mokse.</p>`}`):""}
-  </div></div>`;
-  $("#mo").onclick=()=>{view="menu";renderCustomer(t)};
-  if($("#rb"))$("#rb").onclick=()=>{tx(()=>{S.req[t]=Date.now()});renderCustomer(t)};
-}
-let payMethod="UPI";
-function billHtml(b){
-  const items=sumItems(S.orders.filter(o=>o.billId===b.id));
-  return items.map(i=>`<div class="line"><span>${i.qty}× ${i.name}</span><span>${rs(i.price*i.qty)}</span></div>`).join("")+
-  `<div class="sub"><span>Subtotal</span><span>${rs(b.sub)}</span></div><div class="sub"><span>GST 5%</span><span>${rs(b.tax)}</span></div>
-   <div class="tot"><span>Total</span><span>${rs(b.total)}</span></div>`;
-}
-function renderBill(t,b){
-  if(b.status==="sent"){
-    app.innerHTML=`<div class="phone"><div class="sheet"><h2>🧾 Tamaru Bill · Table ${t}</h2>${billHtml(b)}
-    <div class="pays" id="pm">${["UPI","Card","Cash"].map(m=>`<button data-m="${m}" class="${m===payMethod?"on":""}">${m==="UPI"?"📲 UPI":m==="Card"?"💳 Card":"💵 Cash"}</button>`).join("")}</div>
-    <div id="pbox" style="text-align:center;margin-bottom:12px"></div>
-    <button class="big" id="pay">Pay ${rs(b.total)}</button></div></div>`;
-    const draw=()=>{$("#pbox").innerHTML=payMethod==="UPI"?`<div class="qrbox sm">${qrSvg("upi://pay?pa=redfork@upi&pn=Red%20Fork&am="+b.total+"&cu=INR")}</div><p class="note">Koi pan UPI app thi scan karo (demo)</p>`:payMethod==="Card"?`<p class="note">Card tap / swipe (demo)</p>`:`<p class="note">Counter par cash aapo, pachhi niche button dabavo (demo)</p>`};
-    draw();
-    $("#pm").onclick=e=>{const x=e.target.closest("button");if(!x)return;payMethod=x.dataset.m;
-      document.querySelectorAll("#pm button").forEach(y=>y.classList.toggle("on",y===x));draw()};
-    $("#pay").onclick=()=>{tx(()=>{const x=S.bills.find(z=>z.id===b.id);x.status="paid";x.method=payMethod;x.paidTs=Date.now()});renderCustomer(t)};
-  }else if(b.status==="paid"){
-    app.innerHTML=`<div class="phone"><div class="sheet"><div class="center"><div class="spin"></div><h3>Payment mokyu: ${rs(b.total)} (${b.method})</h3><p>Counter payment check kari rahyu chhe… thodi var rahi jao.</p></div></div></div>`;
-  }else{
-    stars=0;
-    app.innerHTML=`<div class="phone"><div class="sheet"><div class="center"><div class="em">✅</div><h3>Payment confirm! Thank you</h3><p>Tamaro anubhav kevo hato?</p></div>
-    <div class="stars" id="st">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} star">★</button>`).join("")}</div>
-    <textarea class="ta" id="rt" placeholder="Be shabdo lakho… (optional)"></textarea>
-    <button class="big" id="sb" style="margin-top:12px" disabled>Review moklo</button>
-    <button class="ghost" id="sk">Skip</button></div></div>`;
-    $("#st").onclick=e=>{const x=e.target.closest("button");if(!x)return;stars=+x.dataset.n;
-      document.querySelectorAll("#st button").forEach(y=>y.classList.toggle("on",+y.dataset.n<=stars));$("#sb").disabled=false};
-    const done=r=>{tx(()=>{const x=S.bills.find(z=>z.id===b.id);x.reviewed=true;if(r)S.reviews.push({id:nid(),table:t,billId:b.id,stars,text:$("#rt").value.trim(),ts:Date.now()})});view="thanks";renderCustomer(t)};
-    $("#sb").onclick=()=>done(true);$("#sk").onclick=()=>done(false);
-  }
-}
-function renderThanks(t){
-  app.innerHTML=`<div class="phone"><div class="sheet"><div class="center"><div class="em">🙏</div><h3>Thank you! Fari padharjo</h3><p>Tamaro review mali gayo.</p></div>
-  <button class="big" id="nw">Navo order karo</button></div></div>`;
-  $("#nw").onclick=()=>{view="menu";renderCustomer(t)};
+  /* 3 chef notification + accept */
+  setStep(1);ST.k="none";say("k","Kitchen screen par chef — haju koi order nathi.");
+  await screen("wide",`<div class="wide" style="height:100%">${kitchenHTML()}</div>`);await sleep(1600);
+  ST.k="new";$(".wide").innerHTML=kitchenHTML();toast("🔔 NEW ORDER · Table 5 · 4 items");say("k","🔔 Navo order aavyo! Notification sathe chef ni screen par turant dekhay.");
+  await sleep(3200);if(!ok())return;
+  say("k","Chef 'Accept & start cooking' dabave chhe.");await tap("#act");ST.k="cooking";ST.min=1;$(".wide").innerHTML=kitchenHTML();prog();await sleep(2400);if(!ok())return;
+
+  /* 4 customer sees cooking */
+  say("c","Customer ne turant dekhay: 'Chef is cooking' 👨‍🍳 — kai puchhvu nahi.");
+  await screen("phone",`<div class="phone" style="height:100%">${trackHTML(1)}</div>`);prog();await sleep(4200);if(!ok())return;
+
+  /* 5 chef ready */
+  say("k","Dish taiyar thai. Chef 'Mark ready' dabave chhe.");
+  ST.min=9;await screen("wide",`<div class="wide" style="height:100%">${kitchenHTML()}</div>`);await sleep(1800);
+  await tap("#act");ST.k="ready";$(".wide").innerHTML=kitchenHTML();prog();await sleep(2200);if(!ok())return;
+
+  /* 6 customer sees ready */
+  say("c","Customer ne batave: 'Food is ready' 🍛");
+  await screen("phone",`<div class="phone" style="height:100%">${trackHTML(2)}</div>`);prog();await sleep(3800);if(!ok())return;
+
+  /* 7 chef hands over */
+  say("k","Chef 'Hand over to waiter' dabave chhe.");
+  await screen("wide",`<div class="wide" style="height:100%">${kitchenHTML()}</div>`);await sleep(1600);
+  await tap("#act");ST.k="none";ST.k2=true;ST.w="pickup";$(".wide").innerHTML=kitchenHTML();prog();await sleep(2400);if(!ok())return;
+
+  /* 8 customer: waiter bringing */
+  say("c","Customer ne batave: 'Waiter is bringing your order' 🛎️");
+  await screen("phone",`<div class="phone" style="height:100%">${trackHTML(3)}</div>`);prog();await sleep(3800);if(!ok())return;
+
+  /* 9 waiter serves */
+  setStep(2);say("w","Waiter ni screen par notification — dish pickup mate ready.");
+  ST.w="none";await screen("wide",`<div class="wide" style="height:100%">${waiterHTML()}</div>`);await sleep(1200);
+  ST.w="pickup";$(".wide").innerHTML=waiterHTML();toast("🛎️ PICKUP · Table 5 · Order ready");await sleep(2800);if(!ok())return;
+  say("w","Waiter dish table 5 par pahonchadi ne 'Serve' dabave chhe.");await tap("#act");ST.w="served";$(".wide").innerHTML=waiterHTML();prog();await sleep(2400);if(!ok())return;
+
+  /* 10 customer served + asks bill */
+  say("c","Served! Jamya pachhi customer 'Request bill' dabave — waiter ne bolavvo nahi padto.");
+  await screen("phone",`<div class="phone" style="height:100%">${trackHTML(4,`<div class="big" id="rb">🧾 Request bill</div>`)}</div>`);prog();await sleep(3000);
+  await tap("#rb");$(".sheet").innerHTML=`<div class="hero" style="margin-top:60px"><div class="em">🧾</div><h3>Bill request mokli didhi</h3><p>Counter bill taiyar kare chhe…</p></div><div class="spin"></div>`;await sleep(1800);if(!ok())return;
+
+  /* 11 counter sends bill */
+  setStep(3);ST.bill="none";say("b","Counter screen par — Table 5 na badha item served chhe.");
+  await screen("wide",`<div class="wide" style="height:100%">${counterHTML()}</div>`);await sleep(1500);
+  ST.bill="requested";$(".wide").innerHTML=counterHTML();toast("🧾 Table 5 e bill mangyu");say("b","🧾 Bill request aavi. Counter 'Send bill' dabave — bill customer na phone par jashe.");await sleep(3200);if(!ok())return;
+  await tap("#act");ST.bill="sent";$(".wide").innerHTML=counterHTML();prog();await sleep(2000);if(!ok())return;
+
+  /* 12 customer bill + pay */
+  setStep(4);say("c","Bill customer ni screen par aavi gayu — GST sathe. Customer UPI select kare chhe.");
+  await screen("phone",`<div class="phone" style="height:100%"><div class="sheet"><h2>🧾 Tamaru Bill · Table 5</h2>
+   ${ORDER.map(([k,q])=>`<div class="line"><span>${q}× ${MENU[k].n}</span><span>${rs(MENU[k].p*q)}</span></div>`).join("")}
+   <div class="sub"><span>Subtotal</span><span>${rs(SUB)}</span></div><div class="sub"><span>GST 5%</span><span>${rs(TAX)}</span></div><div class="tot"><span>Total</span><span>${rs(TOTAL)}</span></div>
+   <div class="pays"><div id="m-upi">📲 UPI</div><div>💳 Card</div><div>💵 Cash</div></div><div id="pq"></div><div class="big" id="pay">Pay ${rs(TOTAL)}</div></div></div>`);
+  await sleep(2200);await tap("#m-upi");$("#m-upi").classList.add("on");$("#pq").innerHTML=`<div class="qrb">${fakeQR(25,19)}</div>`;await sleep(1500);
+  say("c","Customer pay kare chhe.");await tap("#pay");
+  $(".sheet").innerHTML=`<div class="hero" style="margin-top:50px"><div class="em">💸</div><h3>Payment mokyu ${rs(TOTAL)}</h3><p>Counter confirm kari rahyu chhe…</p></div><div class="spin"></div>`;prog();await sleep(2200);if(!ok())return;
+
+  /* 13 counter confirms */
+  ST.bill="sent";await screen("wide",`<div class="wide" style="height:100%">${counterHTML()}</div>`);await sleep(900);
+  ST.bill="paid";$(".wide").innerHTML=counterHTML();toast(`💰 Payment aavyu · Table 5 · ${rs(TOTAL)} (UPI)`);say("b","💰 Payment notification aavi. Counter check kari ne 'Confirm' dabave chhe.");await sleep(3400);if(!ok())return;
+  await tap("#act");ST.bill="done";ST.col=TOTAL;$(".wide").innerHTML=counterHTML();say("b","Payment confirm! Aaj nu collection vadhi gayu — hisab automatic.");prog();await sleep(2800);if(!ok())return;
+
+  /* 14 review */
+  setStep(5);say("c","Payment confirm thata j customer ne review ni screen aave chhe.");
+  await screen("phone",`<div class="phone" style="height:100%"><div class="sheet"><div class="hero"><div class="em" style="animation:none">✅</div><h3>Payment confirm! Thank you</h3><p>Tamaro anubhav kevo hato?</p></div>
+   <div class="stars" id="stars">${[1,2,3,4,5].map(()=>"<span>★</span>").join("")}</div><div class="ta" id="rt" style="color:var(--mu)">Be shabdo lakho…</div><div class="big" id="sb">Review moklo</div></div></div>`);
+  await sleep(1400);const sp=[...document.querySelectorAll("#stars span")];
+  for(const s of sp){await tap(s);sp.slice(0,sp.indexOf(s)+1).forEach(x=>x.classList.add("on"));if(!ok())return}
+  const msg="Khub saru khana ane fast service! 😍";$("#rt").style.color="var(--tx)";$("#rt").textContent="";
+  for(const ch of msg){$("#rt").textContent+=ch;await sleep(55);if(!ok())return}
+  await sleep(500);await tap("#sb");
+  $(".sheet").innerHTML=`<div class="hero" style="margin-top:70px"><div class="em">🙏</div><h3>Thank you! Fari padharjo</h3><p>Tamaro review mali gayo.</p></div>`;prog();await sleep(2200);if(!ok())return;
+
+  /* 15 counter sees review */
+  ST.review={s:5,t:msg};say("b","Owner ne review turant dekhay — feedback, rating ane collection ek j jagya e.");
+  await screen("wide",`<div class="wide" style="height:100%">${counterHTML()}</div>`);toast("⭐ Navo review · 5 stars");prog();await sleep(5200);if(!ok())return;
+
+  /* end */
+  cur.style.opacity=0;$("#end").style.display="flex";$("#pg").style.width="100%";
 }
 
-/* ================= CHEF ================= */
-function card(o,cls,btn,to){
-  return`<div class="oc ${cls}"><div class="t"><span>Table ${o.table}</span><small>#${o.id} · ${mins(o.ts)} min</small></div>
-  <ul>${o.items.map(i=>`<li><b>${i.qty}×</b> ${i.name}</li>`).join("")}</ul>${btn?`<button class="go" data-o="${o.id}" data-to="${to}">${btn} ›</button>`:""}</div>`;
+async function start(){
+  land.style.display="none";show.style.display="block";
+  try{await (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){}
+  fit();await sleep(300);fit();beep(660,.08,1);play();
 }
-function board(title,list,cls,btn,to){
-  return`<div class="col"><h3><span>${title}</span><b>${list.length}</b></h3>${list.map(o=>card(o,cls,btn,to)).join("")||`<div class="empty">Kai nathi</div>`}</div>`;
-}
-function wireOrders(){app.onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;
-  tx(()=>{const o=S.orders.find(x=>x.id==b.dataset.o);if(o)o.status=b.dataset.to});render()}}
-const by=st=>S.orders.filter(o=>o.status===st).sort((a,b)=>a.ts-b.ts);
-function renderChef(){
-  app.innerHTML=`<div class="kit"><div class="kh"><div><h2>👨‍🍳 Chef · ${RESTAURANT}</h2><small>Navo order aave → cook kari ne Ready karo</small></div>
-  <button class="sm" id="demo">+ Demo order</button></div>
-  <div class="cols">${board("New orders",by("new"),"","Start cooking","preparing")}${board("Cooking",by("preparing"),"p","Mark ready","ready")}${board("Ready · waiter ne gayu",by("ready"),"r","","")}</div></div>`;
-  wireOrders();
-  $("#demo").onclick=()=>{tx(()=>{const a=MENU[Math.floor(Math.random()*MENU.length)],b=MENU[Math.floor(Math.random()*MENU.length)];
-    const items=a===b?[{name:a.n,price:a.p,qty:2}]:[{name:a.n,price:a.p,qty:1},{name:b.n,price:b.p,qty:1}];
-    S.orders.push({id:nid(),table:1+Math.floor(Math.random()*TABLES),items,total:items.reduce((s,i)=>s+i.price*i.qty,0),status:"new",ts:Date.now()})});render()};
-}
-
-/* ================= WAITER ================= */
-function renderWaiter(){
-  const eating=S.orders.filter(o=>o.status==="served"&&!o.billId).sort((a,b)=>b.ts-a.ts);
-  app.innerHTML=`<div class="kit"><div class="kh"><div><h2>🛎️ Waiter · ${RESTAURANT}</h2><small>Ready dish table par pahonchado</small></div></div>
-  <div class="cols">${board("Cooking · aavi rahyu",by("preparing"),"p","","")}${board("Ready · lai jao",by("ready"),"r","Served to table","served")}${board("Served · table par",eating,"b","","")}</div></div>`;
-  wireOrders();
-}
-
-/* ================= COUNTER ================= */
-function renderCounter(){
-  const tables=[...new Set(S.orders.filter(o=>!o.billId).map(o=>o.table))].sort((a,b)=>a-b);
-  const tcards=tables.map(t=>{const os=curOrders(t),all=os.every(o=>o.status==="served"),sub=os.reduce((s,o)=>s+o.total,0),asked=S.req[t];
-    return`<div class="oc ${all?"b":"p"}"><div class="t"><span>Table ${t}</span><small>${asked?`<span class="tag r">Bill requested</span>`:""}</small></div>
-    <ul>${sumItems(os).map(i=>`<li><b>${i.qty}×</b> ${i.name}</li>`).join("")}</ul>
-    <div class="row2" style="font-size:12px;color:var(--mu);margin-bottom:8px"><span>${all?`<span class="tag g">Badhu served</span>`:`<span class="tag w">Haju serve baki</span>`}</span><b style="color:var(--tx)">${rs(sub)} + GST</b></div>
-    <button class="go" data-send="${t}"${all?"":" disabled style='opacity:.4;cursor:not-allowed'"}>Send bill to customer ›</button></div>`}).join("")||`<div class="empty">Koi active table nathi</div>`;
-  const live=S.bills.filter(b=>b.status!=="done").sort((a,b)=>a.ts-b.ts);
-  const bcards=live.map(b=>`<div class="oc ${b.status==="paid"?"r":"p"}"><div class="t"><span>Table ${b.table} · ${rs(b.total)}</span><small>Bill #${b.id}</small></div>
-    <div style="margin:8px 0">${b.status==="sent"?`<span class="tag w">Customer pay kare chhe…</span>`:`<span class="tag g">${b.method} thi paid</span>`}</div>
-    ${b.status==="paid"?`<button class="go" data-conf="${b.id}">Payment mali gayu ✓ Confirm</button>`:""}</div>`).join("")||`<div class="empty">Koi pending bill nathi</div>`;
-  const done=S.bills.filter(b=>b.status==="done"),collected=done.reduce((s,b)=>s+b.total,0);
-  const rv=[...S.reviews].sort((a,b)=>b.ts-a.ts),avg=rv.length?(rv.reduce((s,r)=>s+r.stars,0)/rv.length).toFixed(1):"–";
-  app.innerHTML=`<div class="kit"><div class="kh"><div><h2>💳 Counter · ${RESTAURANT}</h2><small>Aaj nu collection: <b style="color:var(--ok)">${rs(collected)}</b> · ${done.length} bills</small></div></div>
-  <div class="cols"><div class="col"><h3><span>Tables · Bill moko</span><b>${tables.length}</b></h3>${tcards}</div>
-  <div class="col"><h3><span>Bills & Payments</span><b>${live.length}</b></h3>${bcards}</div>
-  <div class="col"><h3><span>⭐ Reviews · avg ${avg}</span><b>${rv.length}</b></h3>${rv.map(r=>`<div class="rv"><span class="s">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</span> <small style="color:var(--mu)">Table ${r.table}</small><div>${esc(r.text)||`<i style="color:var(--mu)">(no comment)</i>`}</div></div>`).join("")||`<div class="empty">Haju review nathi</div>`}</div></div></div>`;
-  app.onclick=e=>{
-    const s=e.target.closest("[data-send]"),c=e.target.closest("[data-conf]");
-    if(s&&!s.disabled){const t=+s.dataset.send;tx(()=>{const os=curOrders(t);if(!os.length)return;const sub=os.reduce((a,o)=>a+o.total,0),tax=Math.round(sub*GST),id=nid();
-      S.bills.push({id,table:t,sub,tax,total:sub+tax,status:"sent",ts:Date.now()});os.forEach(o=>o.billId=id);delete S.req[t]});render()}
-    if(c){tx(()=>{const b=S.bills.find(x=>x.id==c.dataset.conf);if(b)b.status="done"});render()}
-  };
-}
-
-/* ================= TABLE QR ================= */
-function renderQR(){
-  app.innerHTML=`<div class="qrs"><div class="kh"><h2>🔳 Table QR codes</h2></div>
-  <p class="note" style="text-align:left;padding:0">Darek table mate ek QR. Print kari ne table par chipkavo. "Open" dabavi ne customer-view test karo.</p>
-  <div class="grid">${Array.from({length:TABLES},(_,i)=>`<div class="qc">${qrSvg(baseUrl()+"#table-"+(i+1))}<b>${RESTAURANT} · Table ${i+1}</b><small>Scan to order</small><br><a href="#table-${i+1}">Open →</a></div>`).join("")}</div></div>`;
-}
-render();
+$("#play").onclick=start;
+$("#again").onclick=()=>{$("#end").style.display="none";play()};
+$("#end").style.pointerEvents="auto";
 </script>
 </body>
 </html>
