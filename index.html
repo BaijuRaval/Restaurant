@@ -20,19 +20,17 @@ button{font:inherit;color:inherit;border:0;background:none}
 #play:hover{background:var(--red2)}
 #land a{color:var(--mu);font-size:12.5px;margin-top:8px}
 #show{position:fixed;inset:0;background:var(--bg);display:none;pointer-events:none}
-#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--s,1));background:radial-gradient(900px 500px at 50% -10%,#3a0a12 0,var(--bg) 65%);overflow:hidden}
-.bar{position:absolute;left:0;right:0;top:0;height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 34px}
-.brand{font-weight:800;font-size:22px;letter-spacing:1px}.brand small{display:block;font-size:11px;color:var(--mu);letter-spacing:2px;font-weight:700}
-.steps{display:flex;gap:8px}
-.steps span{font-size:12px;font-weight:800;color:var(--mu);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;transition:.4s}
+#stage{position:absolute;left:50%;top:50%;width:540px;height:960px;transform:translate(-50%,-50%) scale(var(--s,1));background:radial-gradient(900px 500px at 50% -10%,#3a0a12 0,var(--bg) 65%);overflow:hidden}
+.bar{position:absolute;left:0;right:0;top:0;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding-top:4px}
+.brand{font-weight:800;font-size:19px;letter-spacing:1px;text-align:center}.brand small{display:block;font-size:11px;color:var(--mu);letter-spacing:2px;font-weight:700}
+.steps{display:flex;gap:6px}
+.steps span{font-size:10.5px;font-weight:800;color:var(--mu);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;transition:.4s}
 .steps span.done{color:var(--ok);border-color:#2fbf7155}
 .steps span.on{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.08)}
-.dev{position:absolute;left:50%;top:86px;transform:translateX(-50%);transition:opacity .35s}
-.dev.dphone{width:350px;height:490px}
-.dev.dwide{width:1060px;height:490px}
-.cap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#000a;border:1px solid var(--line);border-radius:20px;padding:14px 22px;max-width:1160px;min-width:520px}
+.dev{position:absolute;left:50%;top:100px;transform:translateX(-50%) scale(1.32);transform-origin:top center;transition:opacity .35s;width:350px;height:490px}
+.cap{position:absolute;left:25px;right:25px;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#000a;border:1px solid var(--line);border-radius:20px;padding:14px 18px;text-align:center}
 .role{font-weight:800;font-size:15px;border-radius:12px;padding:8px 14px;color:#fff;white-space:nowrap;transition:background .3s}
-#txt{font-size:21px;font-weight:700;line-height:1.35}
+#txt{font-size:19px;font-weight:700;line-height:1.35;min-height:76px;display:flex;align-items:center}
 .prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff14}.prog i{display:block;height:100%;width:0;background:var(--red2);transition:width .6s}
 #cur{position:absolute;font-size:44px;line-height:1;opacity:0;z-index:20;transition:left .7s ease,top .7s ease,opacity .3s;filter:drop-shadow(0 4px 6px #000a)}
 .rip{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff8;z-index:19;animation:rp .7s ease-out forwards}
@@ -102,10 +100,15 @@ button{font:inherit;color:inherit;border:0;background:none}
 /* wide screens */
 .wide{background:#120d14;border:3px solid #3a2f3f;border-radius:20px;overflow:hidden;box-shadow:0 24px 70px #000c;position:relative}
 .wh{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--card2);border-bottom:1px solid var(--line)}
-.wh b{font-size:17px}.wh span{font-size:12px;color:var(--ok);font-weight:800}
-.wb{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px;height:calc(100% - 52px)}
-.wb.two{grid-template-columns:repeat(2,1fr)}
-.kc{background:#0d090f;border:1px solid var(--line);border-radius:16px;padding:12px;overflow:hidden}
+.wh b{font-size:14px}.wh span{font-size:12px;color:var(--ok);font-weight:800}
+.wb{padding:12px;height:calc(100% - 52px);overflow:hidden}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs span{flex:1;text-align:center;font-size:11px;font-weight:800;color:var(--mu);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 2px}
+.tabs span.on{background:var(--red);border-color:var(--red);color:#fff}
+.tabs span b{background:#ffffff25;border-radius:999px;padding:0 6px;margin-left:3px}
+.cbanner{background:linear-gradient(90deg,#14301f,#0d090f);border:1px solid #2fbf7144;border-radius:12px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mu);font-weight:700}
+.cbanner b{font-size:17px;color:var(--ok)}
+.kc{background:#0d090f;border:1px solid var(--line);border-radius:14px;padding:10px;overflow:hidden}
 .kc h3{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
 .kcard{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:12px;margin-bottom:10px}
 .kcard.p{border-left-color:var(--wa)}.kcard.r{border-left-color:var(--ok)}.kcard.b{border-left-color:var(--bl)}
@@ -118,16 +121,16 @@ button{font:inherit;color:inherit;border:0;background:none}
 .tg{display:inline-block;margin-top:2px;font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px;background:#2fbf7133;color:var(--ok)}
 .tg.w{background:#f2b13433;color:var(--wa)}.tg.r{background:#d7192d44;color:var(--red2)}.tg.b{background:#4aa3ff33;color:var(--bl)}
 .emp{color:var(--mu);font-size:12.5px;text-align:center;padding:30px 0}
-.toast{position:absolute;left:50%;top:-80px;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:800;font-size:16px;border-radius:14px;padding:13px 22px;box-shadow:0 14px 40px #000a;z-index:5;transition:top .45s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
-.toast.show{top:62px}
+.toast{position:absolute;left:12px;right:12px;top:-90px;background:var(--red);color:#fff;font-weight:800;font-size:13px;line-height:1.35;border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px #000a;z-index:5;transition:top .45s cubic-bezier(.2,1.4,.4,1);text-align:center}
+.toast.show{top:52px}
 .big-n{font-size:34px;font-weight:800;color:var(--ok)}
 .rv{border-top:1px solid var(--line);padding:9px 0;font-size:13px;animation:pop .5s}.rv .s{color:var(--wa);letter-spacing:2px}
 
 /* end */
 #end{position:absolute;inset:0;background:radial-gradient(800px 500px at 50% 30%,#4a0d17,var(--bg));display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;z-index:30;pointer-events:auto}
-#end h2{font-size:46px;font-weight:800}#end p{color:var(--mu);font-size:19px;max-width:760px;line-height:1.5}
+#end{padding:30px}#end h2{font-size:30px;font-weight:800}#end p{color:var(--mu);font-size:16px;line-height:1.5}
 #end .fl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0}
-#end .fl span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px}
+#end .fl span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px}
 #end button{background:var(--red);color:#fff;font-weight:800;font-size:18px;border-radius:999px;padding:14px 34px;cursor:pointer}
 </style>
 </head>
@@ -160,7 +163,7 @@ button{font:inherit;color:inherit;border:0;background:none}
 const $=(s,r=document)=>r.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const land=$("#land"),show=$("#show"),stage=$("#stage"),dev=$("#dev"),cur=$("#cur");
 let SC=1,run=0;
-function fit(){SC=Math.min(innerWidth/1280,innerHeight/720);stage.style.setProperty("--s",SC)}
+function fit(){SC=Math.min(innerWidth/540,innerHeight/960);stage.style.setProperty("--s",SC)}
 addEventListener("resize",fit);fit();
 
 const MENU={pt:{n:"Paneer Tikka",d:"Smoky tandoori cubes",p:249,e:"🍢",c:"Starters"},sr:{n:"Veg Spring Roll",d:"Crispy, sweet chilli",p:179,e:"🥟",c:"Starters"},fr:{n:"Masala Fries",d:"Peri peri dust",p:129,e:"🍟",c:"Starters"},
@@ -172,7 +175,7 @@ const SUB=ORDER.reduce((s,[k,q])=>s+MENU[k].p*q,0),TAX=Math.round(SUB*.05),TOTAL
 const rs=n=>"Rs "+n;
 const STAGES=["Order placed","Chef is cooking","Food is ready","Waiter is bringing","Served — enjoy!"];
 const HERO=[["📝","Order mokalyo!","Kitchen ne turant mali gayo"],["👨‍🍳","Chef cooking kare chhe","Tamaro order taiyar thai rahyo chhe"],["🍛","Food ready chhe!","Waiter ne handover thai rahyu chhe"],["🛎️","Waiter lai aave chhe","Bas thodi var ma tamara table par"],["😋","Served. Enjoy!","Jamya pachhi bill mangvo"]];
-const STEPS=["1 Scan & Order","2 Chef cooks","3 Waiter serves","4 Bill","5 Pay","6 Review"];
+const STEPS=["1 Order","2 Cook","3 Serve","4 Bill","5 Pay","6 Review"];
 const ROLE={c:["📱 CUSTOMER","#d7192d"],k:["👨‍🍳 CHEF","#c98a0f"],w:["🛎️ WAITER","#2f7fd1"],b:["💳 COUNTER","#1f9457"]};
 
 /* ---------- helpers ---------- */
@@ -211,30 +214,29 @@ function trackHTML(i,extra=""){const[h,t,p]=HERO[i];
 
 /* ---------- state for staff screens ---------- */
 const ST={k:"none",w:"none",bill:"none",col:0,review:null,min:0};
+const tabs=(arr,on)=>`<div class="tabs">${arr.map((t,i)=>`<span class="${i===on?"on":""}">${t[0]}<b>${t[1]}</b></span>`).join("")}</div>`;
+const empty=`<div class="emp">Kai nathi</div>`;
 function kitchenHTML(){
   const card=(cls,btn,tag)=>`<div class="kcard ${cls} pop"><div class="t"><b>Table 5</b><small>#101 · ${ST.min} min</small></div><ul>${items()}</ul>${btn?`<button class="kgo" id="act">${btn}</button>`:""}${tag?`<span class="tg">${tag}</span>`:""}</div>`;
-  const col=(h,c)=>`<div class="kc"><h3>${h}</h3>${c||`<div class="emp">Kai nathi</div>`}</div>`;
-  return`<div class="wh"><b>👨‍🍳 KITCHEN DISPLAY · Red Fork</b><span>● LIVE</span></div><div class="wb">
-  ${col("New orders",ST.k==="new"?card("","✔ Accept & start cooking"):"")}
-  ${col("Cooking",ST.k==="cooking"?card("p","✅ Mark ready"):"")}
-  ${col("Ready / Handed over",ST.k==="ready"?card("r","🛎️ Hand over to waiter"):ST.k2?card("r","","✔ Handed to waiter"):"")}</div><div class="toast"></div>`}
+  const rd=ST.k==="ready"||ST.k2?1:0;
+  const on=ST.k==="cooking"?1:rd?2:0;
+  const body=ST.k==="new"?card("","✔ Accept & start cooking"):ST.k==="cooking"?card("p","✅ Mark ready"):ST.k==="ready"?card("r","🛎️ Hand over to waiter"):ST.k2?card("r","","✔ Handed to waiter"):empty;
+  return`<div class="wh"><b>👨‍🍳 KITCHEN · Red Fork</b><span>● LIVE</span></div><div class="wb">${tabs([["New",ST.k==="new"?1:0],["Cooking",ST.k==="cooking"?1:0],["Ready",rd]],on)}<div class="kc" style="min-height:300px">${body}</div></div><div class="toast"></div>`}
 function waiterHTML(){
   const card=(btn,tag)=>`<div class="kcard b pop"><div class="t"><b>Table 5</b><small>#101</small></div><ul>${items()}</ul>${btn?`<button class="kgo" id="act">${btn}</button>`:""}${tag?`<span class="tg">${tag}</span>`:""}</div>`;
-  const col=(h,c)=>`<div class="kc"><h3>${h}</h3>${c||`<div class="emp">Kai nathi</div>`}</div>`;
-  return`<div class="wh"><b>🛎️ WAITER APP · Red Fork</b><span>● LIVE</span></div><div class="wb two">
-  ${col("Ready for pickup",ST.w==="pickup"?card("🍽️ Serve to Table 5"):"")}${col("Served",ST.w==="served"?card("","","✔ Served to Table 5"):"")}</div><div class="toast"></div>`}
+  const body=ST.w==="pickup"?card("🍽️ Serve to Table 5"):ST.w==="served"?card("","✔ Served to Table 5"):empty;
+  return`<div class="wh"><b>🛎️ WAITER · Red Fork</b><span>● LIVE</span></div><div class="wb">${tabs([["Pickup",ST.w==="pickup"?1:0],["Served",ST.w==="served"?1:0]],ST.w==="served"?1:0)}<div class="kc" style="min-height:300px">${body}</div></div><div class="toast"></div>`}
 function counterHTML(){
   const tb=ST.bill==="done"?"":`<div class="kcard ${ST.bill==="none"?"":"b"} pop"><div class="t"><b>Table 5</b><small>${rs(SUB)} + GST</small></div><ul>${items()}</ul>
    ${ST.bill==="none"?`<span class="tg">✔ Badhu served</span>`:""}
    ${ST.bill==="requested"?`<span class="tg r">🧾 Bill requested</span><br><br><button class="kgo" id="act">Send bill to customer</button>`:""}
    ${ST.bill==="sent"?`<span class="tg w">Bill sent · customer pay kare chhe…</span>`:""}
-   ${ST.bill==="paid"?`<span class="tg b">Payment aavyu · niche confirm karo</span>`:""}</div>`;
-  const pay=ST.bill==="paid"?`<div class="kcard r pop"><div class="t"><b>Table 5 · ${rs(TOTAL)}</b><small>UPI</small></div><p style="margin:8px 0;color:var(--mu);font-size:13px">Customer e UPI thi payment kariyu</p><button class="kgo" id="act">✔ Confirm payment received</button></div>`:ST.bill==="done"?`<div class="kcard r pop"><div class="t"><b>Table 5 · ${rs(TOTAL)}</b><small>UPI</small></div><span class="tg">✔ Payment confirmed</span></div>`:"";
+   ${ST.bill==="paid"?`<span class="tg b">Payment aavyu · Payments tab juo</span>`:""}</div>`;
+  const pay=ST.bill==="paid"?`<div class="kcard r pop"><div class="t"><b>Table 5 · ${rs(TOTAL)}</b><small>UPI</small></div><p style="margin:8px 0;color:var(--mu);font-size:12.5px">Customer e UPI thi payment kariyu</p><button class="kgo" id="act">✔ Confirm payment received</button></div>`:ST.bill==="done"?`<div class="kcard r pop"><div class="t"><b>Table 5 · ${rs(TOTAL)}</b><small>UPI</small></div><span class="tg">✔ Payment confirmed</span></div>`:"";
   const rv=ST.review?`<div class="rv"><span class="s">${"★".repeat(ST.review.s)}</span> <small style="color:var(--mu)">Table 5</small><div>${ST.review.t}</div></div>`:"";
-  const col=(h,c)=>`<div class="kc"><h3>${h}</h3>${c||`<div class="emp">Kai nathi</div>`}</div>`;
-  return`<div class="wh"><b>💳 COUNTER · Red Fork</b><span>● LIVE</span></div><div class="wb">
-  ${col("Tables",tb)}${col("Payments",pay)}
-  <div class="kc"><h3>Aaj nu collection</h3><div class="big-n">${rs(ST.col)}</div><h3 style="margin-top:16px">⭐ Customer reviews</h3>${rv||`<div class="emp">Haju review nathi</div>`}</div></div><div class="toast"></div>`}
+  const on=ST.review?2:(ST.bill==="paid"||ST.bill==="done")?1:0;
+  const body=on===0?(tb||empty):on===1?(pay||empty):(rv||empty);
+  return`<div class="wh"><b>💳 COUNTER · Red Fork</b><span>● LIVE</span></div><div class="wb"><div class="cbanner"><span>Aaj nu collection</span><b>${rs(ST.col)}</b></div>${tabs([["Tables",ST.bill==="done"?0:1],["Payments",pay?1:0],["⭐ Reviews",ST.review?1:0]],on)}<div class="kc" style="min-height:250px">${body}</div></div><div class="toast"></div>`}
 
 /* ---------- the story ---------- */
 async function play(){
